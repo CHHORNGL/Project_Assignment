@@ -30,8 +30,8 @@ test("Shared farmer shell, apps grid, and bottom dock avoid mobile popover clipp
     "Apps Grid popover should anchor within viewport margins on mobile",
   );
   assert.ok(
-    dock.includes("h-[54px] w-[54px]") && dock.includes("sm:h-[64px] sm:w-[64px]"),
-    "Farmer bottom dock orb should scale cleanly on narrow phones",
+    dock.includes("lg:hidden") && dock.includes("min-h-[46px]") && dock.includes("max-w-[430px]"),
+    "Farmer bottom dock should stay unified on mobile/tablet and hide on desktop top-nav viewports",
   );
 });
 

@@ -2,16 +2,17 @@ import React from "react";
 import {
   Bell,
   BookOpen,
+  ChevronDown,
   ClipboardCheck,
   Compass,
   Headphones,
   Info,
   LayoutGrid,
   LogOut,
+  MessageSquare,
   MonitorSmartphone,
   Newspaper,
   SlidersHorizontal,
-  Sparkles,
   Stethoscope,
   UserCircle,
 } from "lucide-react";
@@ -19,42 +20,24 @@ import type { AppBootstrap } from "@/types/app";
 import type { ShellNavSection } from "./WorkspaceShell";
 import { cn } from "@/lib/utils";
 
-type AppTileTone = "indigo" | "emerald" | "amber" | "sky" | "rose" | "violet" | "slate";
-
-const TILE_TONE_CLASSES: Record<AppTileTone, string> = {
-  indigo:
-    "border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:border-indigo-400/20 dark:bg-indigo-500/15 dark:text-indigo-300",
-  emerald:
-    "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:border-emerald-400/20 dark:bg-emerald-500/15 dark:text-emerald-300",
-  amber:
-    "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:border-amber-400/20 dark:bg-amber-500/15 dark:text-amber-300",
-  sky: "border-sky-500/20 bg-sky-500/10 text-sky-600 dark:border-sky-400/20 dark:bg-sky-500/15 dark:text-sky-300",
-  rose: "border-rose-500/20 bg-rose-500/10 text-rose-600 dark:border-rose-400/20 dark:bg-rose-500/15 dark:text-rose-300",
-  violet:
-    "border-violet-500/20 bg-violet-500/10 text-violet-600 dark:border-violet-400/20 dark:bg-violet-500/15 dark:text-violet-300",
-  slate:
-    "border-slate-300/70 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-obsidian-800 dark:text-slate-300",
-};
-
 function resolveAppTileMeta(href: string): {
   Icon: React.ComponentType<{ className?: string }>;
-  tone: AppTileTone;
   isNotification?: boolean;
 } {
   const lower = href.toLowerCase();
-  if (lower.includes("/diagnose")) return { Icon: Stethoscope, tone: "sky" };
-  if (lower.includes("/diseases")) return { Icon: BookOpen, tone: "emerald" };
-  if (lower.includes("/news")) return { Icon: Newspaper, tone: "indigo" };
-  if (lower.includes("/detail")) return { Icon: Info, tone: "violet" };
-  if (lower.includes("/rule-inference")) return { Icon: ClipboardCheck, tone: "indigo" };
-  if (lower.includes("/notifications")) return { Icon: Bell, tone: "rose", isNotification: true };
-  if (lower.includes("/settings")) return { Icon: SlidersHorizontal, tone: "slate" };
-  if (lower.includes("/profile")) return { Icon: UserCircle, tone: "indigo" };
+  if (lower.includes("/diagnose")) return { Icon: Stethoscope };
+  if (lower.includes("/diseases")) return { Icon: BookOpen };
+  if (lower.includes("/news")) return { Icon: Newspaper };
+  if (lower.includes("/detail")) return { Icon: Info };
+  if (lower.includes("/rule-inference")) return { Icon: ClipboardCheck };
+  if (lower.includes("/notifications")) return { Icon: Bell, isNotification: true };
+  if (lower.includes("/settings")) return { Icon: SlidersHorizontal };
+  if (lower.includes("/profile")) return { Icon: UserCircle };
   if (lower.includes("/live-chat") || lower.includes("/support_chat")) {
-    return { Icon: Headphones, tone: "emerald" };
+    return { Icon: Headphones };
   }
-  if (lower.includes("/chat")) return { Icon: Sparkles, tone: "sky" };
-  return { Icon: Compass, tone: "slate" };
+  if (lower.includes("/chat")) return { Icon: MessageSquare };
+  return { Icon: Compass };
 }
 
 export function AppsGridMenu({
@@ -97,6 +80,12 @@ export function AppsGridMenu({
   const profileHref = bootstrap.urls.profile || "/users/profile";
   const displayName = bootstrap.user?.full_name || bootstrap.user?.username || "AGRI SYSTEM";
   const subtitleText = bootstrap.user?.email || bootstrap.user?.roles?.join(", ") || "";
+  const hasActiveMenuRoute =
+    flattenedApps.some((item) => item.active) ||
+    bootstrap.path.startsWith("/users/profile") ||
+    bootstrap.path.startsWith("/users/settings") ||
+    bootstrap.path.startsWith("/users/login-activity") ||
+    bootstrap.path.startsWith("/users/member-card");
 
   return (
     <div ref={menuRef} className="relative">
@@ -105,32 +94,50 @@ export function AppsGridMenu({
         onClick={onToggle}
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label={isKhmer ? "កម្មវិធី និងម៉ឺនុយ" : "Workspace Apps"}
-        title={isKhmer ? "កម្មវិធី និងម៉ឺនុយ" : "Workspace Apps"}
+        aria-label={isKhmer ? "គណនី និងកម្មវិធី" : "Account & Workspace Menu"}
+        title={isKhmer ? "គណនី និងកម្មវិធី" : "Account & Workspace Menu"}
         className={cn(
-          "group inline-flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold shadow-sm backdrop-blur-md transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 xl:w-auto xl:gap-1.5 xl:px-3",
+          "group relative inline-flex h-8 items-center justify-center rounded-lg border text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15 dark:focus-visible:ring-white/20",
+          bootstrap.user?.id ? "gap-1.5 pl-1 pr-2" : "w-8",
           open
-            ? "border-indigo-500 bg-indigo-600 text-white ring-4 ring-indigo-500/15"
-            : "border-slate-200/85 bg-white/90 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-600 dark:border-slate-700/80 dark:bg-obsidian-900/90 dark:text-slate-300 dark:hover:border-indigo-500/50 dark:hover:text-indigo-300",
+            ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+            : hasActiveMenuRoute
+              ? "border-neutral-300 bg-neutral-100/80 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800/80 dark:text-white"
+              : "border-neutral-200/90 bg-white text-neutral-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800",
         )}
       >
-        <LayoutGrid
-          className={cn(
-            "h-4 w-4 shrink-0 transition-transform duration-150",
-            open ? "scale-95" : "group-hover:scale-105",
-          )}
-        />
-        <span className="hidden xl:inline">{isKhmer ? "កម្មវិធី" : "Apps"}</span>
+        {bootstrap.user?.id ? (
+          <>
+            <img
+              src={bootstrap.user.avatar_url || "/static/img/avatar.png"}
+              alt={displayName}
+              onError={(e) => {
+                e.currentTarget.src = "/static/img/avatar.png";
+              }}
+              className="h-6 w-6 shrink-0 rounded-md object-cover ring-1 ring-black/5 dark:ring-white/10"
+            />
+            <ChevronDown
+              className={cn(
+                "h-3.5 w-3.5 shrink-0 transition-transform duration-150",
+                open
+                  ? "rotate-180"
+                  : "text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200",
+              )}
+            />
+          </>
+        ) : (
+          <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+        )}
       </button>
 
       {open && (
         <div
           role="menu"
-          className="animate-slide-down fixed inset-x-3 top-[4.25rem] z-50 origin-top overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-obsidian-900/95 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2.5 sm:w-[min(calc(100vw-1.5rem),21.5rem)] sm:origin-top-right"
+          className="animate-slide-down fixed inset-x-3 top-[4.25rem] z-50 origin-top overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-2 shadow-xl shadow-neutral-950/10 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-black/50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(calc(100vw-1.5rem),20.5rem)] sm:origin-top-right"
         >
           {/* User Identity Strip */}
           {bootstrap.user?.id && (
-            <div className="mb-3 flex items-center justify-between gap-2.5 rounded-2xl border border-slate-200/75 bg-slate-50/90 p-2.5 dark:border-slate-800 dark:bg-obsidian-950/75">
+            <div className="mb-2 flex items-center justify-between gap-2.5 rounded-xl border border-neutral-200/75 bg-neutral-50/80 p-2.5 dark:border-neutral-800 dark:bg-neutral-950/60">
               <div className="flex min-w-0 items-center gap-2.5">
                 <img
                   src={bootstrap.user.avatar_url || "/static/img/avatar.png"}
@@ -138,14 +145,14 @@ export function AppsGridMenu({
                   onError={(e) => {
                     e.currentTarget.src = "/static/img/avatar.png";
                   }}
-                  className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm dark:ring-obsidian-800"
+                  className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                  <p className="truncate text-xs font-semibold text-neutral-950 dark:text-white">
                     {displayName}
                   </p>
                   {subtitleText && (
-                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                       {subtitleText}
                     </p>
                   )}
@@ -154,31 +161,31 @@ export function AppsGridMenu({
 
               <a
                 href={profileHref}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-obsidian-900 dark:text-slate-200"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-neutral-200/90 bg-white px-2.5 text-[11px] font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
               >
-                <UserCircle className="h-3.5 w-3.5 text-indigo-500" />
-                <span>{isKhmer ? "គណនី" : "Account"}</span>
+                <UserCircle className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
+                <span>{isKhmer ? "គណនី" : "Profile"}</span>
               </a>
             </div>
           )}
 
-          {/* Header Micro-Label */}
+          {/* Header Label */}
           {flattenedApps.length > 0 && (
-            <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                {isKhmer ? "ឧបករណ៍ និងមុខងារបន្ថែម" : "Quick Apps & Tools"}
+            <div className="mb-1 flex items-center justify-between px-2 pt-1">
+              <span className="text-[10.5px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                {isKhmer ? "ឧបករណ៍ និងមុខងារបន្ថែម" : "More Tools"}
               </span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-500 dark:bg-obsidian-800 dark:text-slate-400">
+              <span className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
                 {flattenedApps.length}
               </span>
             </div>
           )}
 
-          {/* 3-Column Visual App Grid */}
+          {/* Clean 2-Column Monochrome Tool Grid */}
           {flattenedApps.length > 0 && (
-            <div className="grid max-h-[calc(100dvh-13.5rem)] grid-cols-3 gap-2 overflow-y-auto py-0.5 sm:max-h-[20rem]">
+            <div className="grid max-h-[calc(100dvh-13.5rem)] grid-cols-2 gap-1 overflow-y-auto py-0.5 sm:max-h-[18rem]">
               {flattenedApps.map((item) => {
-                const { Icon, tone, isNotification } = resolveAppTileMeta(item.href);
+                const { Icon, isNotification } = resolveAppTileMeta(item.href);
                 const showUnread = Boolean(isNotification && unreadCount > 0);
                 return (
                   <a
@@ -186,29 +193,29 @@ export function AppsGridMenu({
                     href={item.href}
                     role="menuitem"
                     className={cn(
-                      "group relative flex flex-col items-center justify-start gap-2 rounded-2xl border p-2.5 text-center transition-all duration-150 hover:-translate-y-0.5",
+                      "group flex min-w-0 items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs transition-colors",
                       item.active
-                        ? "border-indigo-500/40 bg-indigo-50/75 text-indigo-700 ring-2 ring-indigo-500/15 dark:border-indigo-400/35 dark:bg-indigo-500/15 dark:text-indigo-200"
-                        : "border-transparent bg-slate-50/70 text-slate-700 hover:border-slate-200 hover:bg-white hover:shadow-sm dark:bg-obsidian-950/55 dark:text-slate-200 dark:hover:border-slate-700 dark:hover:bg-obsidian-850",
+                        ? "bg-neutral-100 font-semibold text-neutral-950 dark:bg-neutral-800 dark:text-white"
+                        : "font-medium text-neutral-700 hover:bg-neutral-100/80 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/70 dark:hover:text-white",
                     )}
                   >
                     <span
                       className={cn(
-                        "relative flex h-10 w-10 items-center justify-center rounded-2xl border transition-transform duration-150 group-hover:scale-105",
-                        TILE_TONE_CLASSES[tone],
+                        "relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors",
+                        item.active
+                          ? "border-neutral-300 bg-white text-neutral-950 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                          : "border-neutral-200/80 bg-neutral-50 text-neutral-500 group-hover:border-neutral-300 group-hover:bg-white group-hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-400 dark:group-hover:border-neutral-700 dark:group-hover:text-white",
                       )}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-3.5 w-3.5" />
                       {showUnread && (
-                        <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9.5px] font-bold text-white ring-2 ring-white dark:ring-obsidian-900">
+                        <span className="absolute -right-1 -top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-white dark:ring-neutral-900">
                           {unreadCount}
                         </span>
                       )}
                     </span>
 
-                    <span className="line-clamp-2 text-[11px] font-semibold leading-tight">
-                      {item.label}
-                    </span>
+                    <span className="truncate leading-snug">{item.label}</span>
                   </a>
                 );
               })}
@@ -217,20 +224,20 @@ export function AppsGridMenu({
 
           {/* Footer Bar */}
           {bootstrap.user?.id && bootstrap.urls.logout && (
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/75 pt-2.5 dark:border-slate-800">
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-neutral-200/80 pt-2 dark:border-neutral-800">
               <a
                 href={bootstrap.urls.loginActivity || "/users/login-activity"}
-                className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-obsidian-800"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
               >
-                <MonitorSmartphone className="h-3.5 w-3.5 text-slate-400" />
+                <MonitorSmartphone className="h-3.5 w-3.5 text-neutral-400 dark:text-neutral-500" />
                 <span>{isKhmer ? "ឧបករណ៍" : "Devices"}</span>
               </a>
               <a
                 href={bootstrap.urls.logout}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/35 dark:text-rose-400 dark:hover:bg-rose-950/55"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-neutral-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span>{isKhmer ? "ចាកចេញ" : "Sign Out"}</span>
+                <span>{isKhmer ? "ចាកចេញ" : "Sign out"}</span>
               </a>
             </div>
           )}
