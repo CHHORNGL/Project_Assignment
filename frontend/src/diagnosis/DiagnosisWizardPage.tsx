@@ -227,40 +227,35 @@ function CropCard({
         <div className="min-w-0">
           <p
             className={cn(
-              "font-display text-base sm:text-lg",
-              selected ? "font-bold text-slate-900 dark:text-white" : "font-semibold text-slate-800 dark:text-slate-200",
+              "font-display text-[15px] tracking-tight",
+              selected ? "font-semibold text-neutral-950 dark:text-white" : "font-medium text-neutral-900 dark:text-neutral-100",
             )}
           >
             {cropName}
           </p>
-          <p
-            className={cn(
-              "mt-0.5 text-xs sm:text-sm",
-              selected ? "text-indigo-700 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400",
-            )}
-          >
+          <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
             {subtitle}
           </p>
         </div>
         <div
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs transition-all duration-150",
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs transition-colors duration-150",
             selected
-              ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
-              : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-obsidian-950/70",
+              ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+              : "border-neutral-200/90 bg-neutral-50 text-emerald-600/80 dark:border-neutral-800 dark:bg-neutral-950 dark:text-emerald-400/80",
           )}
         >
-          <DiagIcon name={selected ? "fa-check" : "fa-seedling"} className="h-4 w-4" />
+          <DiagIcon name={selected ? "fa-check" : "fa-seedling"} className="h-3 w-3" />
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/70">
-        <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-obsidian-800 dark:text-slate-300">
+      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-neutral-200/70 pt-2.5 dark:border-neutral-800">
+        <span className="inline-flex rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
           {titleFromSlug(crop.subcategoryId, generalText)}
         </span>
         <span
           className={cn(
-            "text-xs font-semibold",
-            selected ? "text-indigo-600 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400",
+            "text-[11px] font-medium",
+            selected ? "text-emerald-700 dark:text-emerald-400" : "text-neutral-400 dark:text-neutral-500",
           )}
         >
           {selected ? selectedText : chooseCropText}
@@ -290,21 +285,21 @@ function ContextCard({
       <div className="flex items-center justify-between gap-3">
         <p
           className={cn(
-            "text-sm sm:text-base",
-            selected ? "font-bold text-slate-900 dark:text-white" : "font-semibold text-slate-700 dark:text-slate-200",
+            "text-[13px] sm:text-sm",
+            selected ? "font-semibold text-neutral-950 dark:text-white" : "font-medium text-neutral-700 dark:text-neutral-200",
           )}
         >
           {label}
         </p>
         <div
           className={cn(
-            "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-xs transition-all duration-150",
+            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs transition-colors duration-150",
             selected
-              ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
-              : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-obsidian-950/70",
+              ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+              : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-950",
           )}
         >
-          <DiagIcon name={selected ? "fa-check" : "fa-leaf"} className="h-3.5 w-3.5" />
+          {selected ? <DiagIcon name="fa-check" className="h-3 w-3" /> : null}
         </div>
       </div>
     </button>
@@ -325,20 +320,20 @@ function ReviewList({
   reviewText: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/85 bg-slate-50/70 p-4 dark:border-slate-800/80 dark:bg-obsidian-950/50 sm:p-5">
+    <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-5">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 ring-1 ring-indigo-500/20 dark:text-indigo-300">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200/80 bg-white text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
           <DiagIcon name={icon} className="h-4 w-4" />
         </div>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             {reviewText}
           </p>
-          <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">{title}</h3>
+          <h3 className="font-display text-sm font-semibold text-neutral-950 dark:text-white">{title}</h3>
         </div>
       </div>
       {items.length ? (
-        <div className="mt-3.5 flex flex-wrap gap-2">
+        <div className="mt-3.5 flex flex-wrap gap-1.5">
           {items.map((item) => (
             <span key={item} className="diag-chip">
               {item}
@@ -346,7 +341,7 @@ function ReviewList({
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{emptyText}</p>
+        <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{emptyText}</p>
       )}
     </div>
   );
@@ -731,33 +726,27 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
   return (
     <div className={cn("mx-auto max-w-6xl font-body", isKhmer && "font-khmer")}>
       <div className="diag-shell">
-        {/* Compact Mode & Actions Ribbon */}
-        <div className="diag-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-300">
-              <DiagIcon name="fa-stethoscope" className="h-3.5 w-3.5" />
-              <span>{label("aiPoweredSystem", "AI-Powered Expert System")}</span>
+        {/* Quiet Contextual Status Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200/90 bg-white px-2.5 py-1 font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              <span>{label("ruleBasedAnalysis", "Rule-based expert analysis")}</span>
             </span>
             {selectedCrop && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-obsidian-950 dark:text-slate-200">
-                <DiagIcon name="fa-seedling" className="h-3 w-3 text-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200/90 bg-neutral-100/70 px-2.5 py-1 font-medium text-neutral-800 dark:border-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-200">
+                <DiagIcon name="fa-seedling" className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                 <span>{selectedCropLabel}</span>
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <a href={bootstrap.dashboardUrl} className="diag-secondary-button h-8 px-3">
-              <DiagIcon name="fa-arrow-left" className="h-3.5 w-3.5" />
-              <span>{label("back", "Home")}</span>
+          {bootstrap.chatUrl ? (
+            <a href={bootstrap.chatUrl} className="diag-secondary-button h-8 px-3">
+              <DiagIcon name="fa-user-md" className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
+              <span>{label("askExpert", "Ask Agricultural Expert")}</span>
             </a>
-            {bootstrap.chatUrl ? (
-              <a href={bootstrap.chatUrl} className="diag-secondary-button h-8 px-3">
-                <DiagIcon name="fa-user-md" className="h-3.5 w-3.5" />
-                <span>{label("askExpert", "Ask AI")}</span>
-              </a>
-            ) : null}
-          </div>
+          ) : null}
         </div>
 
         <form
@@ -802,12 +791,12 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
           />
 
           {formError ? (
-            <div className="diag-panel border-rose-200 bg-rose-50/90 px-5 py-3.5 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">
+            <div className="rounded-xl border border-rose-200/90 bg-rose-50/80 px-4 py-3 text-xs text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
               <div className="flex items-start gap-2.5">
-                <DiagIcon name="fa-exclamation-circle" className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                <DiagIcon name="fa-exclamation-circle" className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 <div>
-                  <p className="font-bold">{label("formErrorTitle", "We need one quick fix before continuing.")}</p>
-                  <p className="mt-0.5">{formError}</p>
+                  <p className="font-semibold">{label("formErrorTitle", "We need one quick fix before continuing.")}</p>
+                  <p className="mt-0.5 opacity-90">{formError}</p>
                 </div>
               </div>
             </div>
@@ -819,32 +808,34 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
               title={label("stepCropLabel", "Select Crop Type")}
               description={label("stepCropDesc", "Pick the crop you want to evaluate. Search by English or Khmer name.")}
               aside={
-                <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/75 px-3.5 py-2 text-xs font-semibold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  <span>{label("currentContext", "Group")}:</span>
-                  <span className="font-bold">{selectedSubcategoryId ? selectedTypeLabel : label("allCropGroups", "All crops")}</span>
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-neutral-50/80 px-3 py-1.5 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300">
+                  <span className="text-neutral-500 dark:text-neutral-400">{label("currentContext", "Group")}:</span>
+                  <span className="font-semibold text-neutral-900 dark:text-white">
+                    {selectedSubcategoryId ? selectedTypeLabel : label("allCropGroups", "All crops")}
+                  </span>
                 </div>
               }
             >
               <div className="space-y-4">
-                <div className="rounded-2xl border border-slate-200/85 bg-slate-50/75 p-4 dark:border-slate-800 dark:bg-obsidian-950/60">
+                <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label htmlFor="crop-search" className="text-xs font-bold text-slate-900 dark:text-white">
+                    <label htmlFor="crop-search" className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
                       {label("searchCrops", "Search crops")}
                     </label>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200 dark:bg-obsidian-900 dark:text-slate-300 dark:ring-slate-800">
+                    <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-neutral-600 ring-1 ring-neutral-200/80 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-neutral-800">
                       {filteredCrops.length} {isKhmer ? "ដំណាំ" : "crops"}
                     </span>
                   </div>
-                  <div className="relative mt-2.5">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                      <DiagIcon name="fa-search" className="h-4 w-4" />
+                  <div className="relative mt-2">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-400">
+                      <DiagIcon name="fa-search" className="h-3.5 w-3.5" />
                     </div>
                     <input
                       id="crop-search"
                       type="text"
                       value={cropSearch}
                       onChange={(event) => setCropSearch(event.target.value)}
-                      className="diag-input pl-10 pr-9 text-xs"
+                      className="diag-input pl-9 pr-9 text-xs"
                       placeholder={label("searchByCropName", "Search by crop name")}
                     />
                     {cropSearch && (
@@ -852,16 +843,16 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                         type="button"
                         onClick={() => setCropSearch("")}
                         aria-label="Clear crop search"
-                        className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-obsidian-800 dark:hover:text-slate-200"
+                        className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-200/70 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                       >
                         <DiagIcon name="fa-times" className="h-3.5 w-3.5" />
                       </button>
                     )}
                   </div>
                   {selectedCrop && (
-                    <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-2.5 text-xs text-neutral-500 dark:text-neutral-400">
                       {label("selection", "Selected")}:{" "}
-                      <span className="font-bold text-indigo-600 dark:text-indigo-300">
+                      <span className="font-semibold text-neutral-950 dark:text-white">
                         {isKhmer && selectedCrop.name_kh ? selectedCrop.name_kh : selectedCrop.name}
                       </span>
                     </p>
@@ -869,7 +860,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                 </div>
 
                 {filteredCrops.length ? (
-                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredCrops.map((crop) => (
                       <CropCard
                         key={crop.id}
@@ -892,14 +883,14 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center dark:border-slate-700 dark:bg-obsidian-950/60">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-obsidian-800">
-                      <DiagIcon name="fa-seedling" className="h-5 w-5" />
+                  <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50/40 px-5 py-8 text-center dark:border-neutral-800 dark:bg-neutral-950/40">
+                    <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-400 dark:border-neutral-800 dark:bg-neutral-900">
+                      <DiagIcon name="fa-seedling" className="h-4 w-4" />
                     </div>
-                    <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white">
+                    <h3 className="mt-3 font-display text-sm font-semibold text-neutral-900 dark:text-white">
                       {label("noCropsMatch", "No crops match this filter")}
                     </h3>
-                    <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                       {label("noCropsMatchDesc", "Adjust the category in Step 2 or clear your crop search to see more options.")}
                     </p>
                     {cropSearch && (
@@ -923,22 +914,22 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
               title={label("stepContextLabel", "Select Category / Growth Stage")}
               description={label("stepContextDesc", "Keep the diagnosis context aligned before symptoms are shown.")}
               aside={
-                <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs dark:border-slate-800 dark:bg-obsidian-950">
-                  <span className="text-slate-500">{label("selectedCrop", "Crop")}:</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{selectedCropLabel}</span>
+                <div className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-neutral-50/80 px-3 py-1.5 text-xs dark:border-neutral-800 dark:bg-neutral-950/60">
+                  <span className="text-neutral-500 dark:text-neutral-400">{label("selectedCrop", "Crop")}:</span>
+                  <span className="font-semibold text-neutral-950 dark:text-white">{selectedCropLabel}</span>
                 </div>
               }
             >
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                     {label("category", "Category")}
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                     {label("categoryDesc", "Used to keep crop and diagnosis context aligned.")}
                   </p>
 
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                     {(agriDomains.length ? agriDomains : [{ id: "", label: label("general", "General") }]).map((domain) => (
                       <ContextCard
                         key={domain.id || "general-domain"}
@@ -953,13 +944,15 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100 pt-5 dark:border-slate-800/80">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{label("type", "Type")}</h3>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <div className="border-t border-neutral-200/80 pt-5 dark:border-neutral-800">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    {label("type", "Type")}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                     {label("subcategoryDesc", "Filters crop options and keeps symptoms targeted.")}
                   </p>
 
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                     <ContextCard
                       label={label("general", "General")}
                       selected={!selectedSubcategoryId}
@@ -983,14 +976,14 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                 </div>
 
                 {contextNotice ? (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
+                  <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
                     <div className="flex items-start gap-2.5">
-                      <DiagIcon name="fa-info-circle" className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                      <DiagIcon name="fa-info-circle" className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                       <p>{contextNotice}</p>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 text-xs text-slate-500 dark:border-slate-800 dark:bg-obsidian-950/50 dark:text-slate-400">
+                  <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/70 px-4 py-3 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400">
                     {label("contextStepHint", "Symptoms in the next step will match your selected crop and context.")}
                   </div>
                 )}
@@ -1016,11 +1009,11 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                           description={isKhmer ? "អ្នកបានឆ្លើយសំណួរទាំងអស់រួចហើយ។ សូមបន្តទៅជំហានបន្ទាប់។" : "You have answered all symptom groups. Review your selection or proceed to Step 4."}
                         >
                           <div className="py-6 text-center">
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
                               <DiagIcon name="fa-check-double" className="h-5 w-5" />
                             </div>
-                            <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white">
-                              {isKhmer ? "រួចរាល់ហើយ!" : "Ready to Review!"}
+                            <h3 className="mt-3 font-display text-sm font-semibold text-neutral-950 dark:text-white">
+                              {isKhmer ? "រួចរាល់ហើយ!" : "Ready to Review"}
                             </h3>
                             <button
                               type="button"
@@ -1048,7 +1041,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                             onClick={() => setQuestionnaireActive(false)}
                             className="diag-secondary-button h-8 px-3"
                           >
-                            <DiagIcon name="fa-list" className="h-3.5 w-3.5" />
+                            <DiagIcon name="fa-list" className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                             <span>{isKhmer ? "មើលបញ្ជី" : "Checklist Mode"}</span>
                           </button>
                         }
@@ -1066,12 +1059,12 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                     type="button"
                                     onClick={() => setCurrentCategoryIndex(idx)}
                                     className={cn(
-                                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition",
+                                      "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors",
                                       isCurrent
-                                        ? "border-indigo-500 bg-indigo-600 text-white shadow-xs"
+                                        ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
                                         : answered
-                                          ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/25 dark:text-emerald-300"
-                                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-slate-800 dark:bg-obsidian-950 dark:text-slate-300",
+                                          ? "border-emerald-200/80 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300"
+                                          : "border-neutral-200/90 bg-neutral-50/70 text-neutral-600 hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-300 dark:hover:border-neutral-700",
                                     )}
                                   >
                                     {answered && !isCurrent && (
@@ -1085,25 +1078,31 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                           )}
 
                           {/* Screening Question */}
-                          <div className="rounded-2xl border border-slate-200/85 bg-slate-50/75 p-4 dark:border-slate-800 dark:bg-obsidian-950/60 sm:p-5">
-                            <h3 className="mb-3.5 text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+                          <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-5">
+                            <h3 className="mb-3.5 text-sm font-semibold text-neutral-950 dark:text-white sm:text-[15px]">
                               {isKhmer
                                 ? `តើអ្នកសង្កេតឃើញមាន រោគសញ្ញាណាមួយនៅលើ ${currentCat.name_kh} ដែរឬទេ?`
                                 : `Do you observe any symptoms on the ${currentCat.name_en}?`}
                             </h3>
 
-                            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                               <button
                                 type="button"
                                 onClick={() => handleCategoryAnswer(currentCat.id, "yes")}
                                 className={cn(
-                                  "flex flex-col items-center justify-center rounded-xl border px-1.5 py-3 text-center text-[11px] font-semibold transition-all duration-150 sm:p-3.5 sm:text-sm",
+                                  "flex flex-col items-center justify-center rounded-xl border px-2 py-3 text-center text-xs font-medium transition-colors duration-150 sm:p-3.5 sm:text-[13px]",
                                   catAnswer === "yes"
-                                    ? "border-indigo-500 bg-indigo-50 text-indigo-800 ring-1 ring-indigo-500/25 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300"
-                                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-obsidian-900 dark:text-slate-300",
+                                    ? "border-emerald-600 bg-emerald-50/85 font-semibold text-emerald-900 ring-1 ring-emerald-600/20 dark:border-emerald-500/60 dark:bg-emerald-500/15 dark:text-emerald-200"
+                                    : "border-neutral-200/90 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700",
                                 )}
                               >
-                                <DiagIcon name="fa-check-circle" className="mb-1.5 h-5 w-5" />
+                                <DiagIcon
+                                  name="fa-check-circle"
+                                  className={cn(
+                                    "mb-1.5 h-4 w-4 sm:h-5 sm:w-5",
+                                    catAnswer === "yes" ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-400",
+                                  )}
+                                />
                                 {isKhmer ? "បាទ/ចាស (មាន)" : "Yes"}
                               </button>
 
@@ -1111,13 +1110,19 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                 type="button"
                                 onClick={() => handleCategoryAnswer(currentCat.id, "no")}
                                 className={cn(
-                                  "flex flex-col items-center justify-center rounded-xl border px-1.5 py-3 text-center text-[11px] font-semibold transition-all duration-150 sm:p-3.5 sm:text-sm",
+                                  "flex flex-col items-center justify-center rounded-xl border px-2 py-3 text-center text-xs font-medium transition-colors duration-150 sm:p-3.5 sm:text-[13px]",
                                   catAnswer === "no"
-                                    ? "border-rose-500 bg-rose-50 text-rose-800 ring-1 ring-rose-500/20 dark:border-rose-400 dark:bg-rose-950/30 dark:text-rose-300"
-                                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-obsidian-900 dark:text-slate-300",
+                                    ? "border-rose-600 bg-rose-50/85 font-semibold text-rose-900 ring-1 ring-rose-600/20 dark:border-rose-500/60 dark:bg-rose-500/15 dark:text-rose-200"
+                                    : "border-neutral-200/90 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700",
                                 )}
                               >
-                                <DiagIcon name="fa-times-circle" className="mb-1.5 h-5 w-5" />
+                                <DiagIcon
+                                  name="fa-times-circle"
+                                  className={cn(
+                                    "mb-1.5 h-4 w-4 sm:h-5 sm:w-5",
+                                    catAnswer === "no" ? "text-rose-600 dark:text-rose-400" : "text-neutral-400",
+                                  )}
+                                />
                                 {isKhmer ? "ទេ (គ្មាន)" : "No"}
                               </button>
 
@@ -1125,13 +1130,19 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                 type="button"
                                 onClick={() => handleCategoryAnswer(currentCat.id, "unsure")}
                                 className={cn(
-                                  "flex flex-col items-center justify-center rounded-xl border px-1.5 py-3 text-center text-[11px] font-semibold transition-all duration-150 sm:p-3.5 sm:text-sm",
+                                  "flex flex-col items-center justify-center rounded-xl border px-2 py-3 text-center text-xs font-medium transition-colors duration-150 sm:p-3.5 sm:text-[13px]",
                                   catAnswer === "unsure"
-                                    ? "border-amber-500 bg-amber-50 text-amber-800 ring-1 ring-amber-500/20 dark:border-amber-400 dark:bg-amber-950/30 dark:text-amber-300"
-                                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-obsidian-900 dark:text-slate-300",
+                                    ? "border-amber-500 bg-amber-50/85 font-semibold text-amber-900 ring-1 ring-amber-500/20 dark:border-amber-500/60 dark:bg-amber-500/15 dark:text-amber-200"
+                                    : "border-neutral-200/90 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700",
                                 )}
                               >
-                                <DiagIcon name="fa-question-circle" className="mb-1.5 h-5 w-5" />
+                                <DiagIcon
+                                  name="fa-question-circle"
+                                  className={cn(
+                                    "mb-1.5 h-4 w-4 sm:h-5 sm:w-5",
+                                    catAnswer === "unsure" ? "text-amber-600 dark:text-amber-400" : "text-neutral-400",
+                                  )}
+                                />
                                 {isKhmer ? "មិនច្បាស់" : "Unsure"}
                               </button>
                             </div>
@@ -1140,10 +1151,10 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                           {/* Specific Checked Symptoms */}
                           {catAnswer === "yes" && (
                             <div className="space-y-3">
-                              <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                              <p className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
                                 {isKhmer ? "ជ្រើសរើសរោគសញ្ញាជាក់លាក់ដែលអ្នកមើលឃើញ៖" : "Select all specific signs you observe:"}
                               </p>
-                              <div className="grid gap-3 md:grid-cols-2">
+                              <div className="grid gap-2.5 md:grid-cols-2">
                                 {categorySymptoms.map((symptom) => {
                                   const isSelected = selectedSymptoms.includes(String(symptom.id));
                                   return (
@@ -1159,19 +1170,26 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                       <div className="flex items-start gap-3">
                                         <div
                                           className={cn(
-                                            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors",
+                                            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
                                             isSelected
-                                              ? "border-indigo-600 bg-indigo-600 text-white"
-                                              : "border-slate-300 bg-white dark:border-slate-700 dark:bg-obsidian-950",
+                                              ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+                                              : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-950",
                                           )}
                                         >
                                           {isSelected && <DiagIcon name="fa-check" className="h-3 w-3" />}
                                         </div>
                                         <div className="min-w-0">
-                                          <p className="text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
+                                          <p className="text-[13px] font-semibold text-neutral-950 dark:text-white">
                                             {isKhmer && symptom.name_kh ? symptom.name_kh : symptom.name}
                                           </p>
-                                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                          <p
+                                            className={cn(
+                                              "mt-0.5 text-[11px]",
+                                              isSelected
+                                                ? "text-emerald-700 dark:text-emerald-400"
+                                                : "text-neutral-500 dark:text-neutral-400",
+                                            )}
+                                          >
                                             {isSelected
                                               ? isKhmer
                                                 ? "បានជ្រើសរើស"
@@ -1190,7 +1208,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                           )}
 
                           {/* Questionnaire Navigation Footer */}
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800/80">
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200/80 pt-4 dark:border-neutral-800">
                             <button
                               type="button"
                               onClick={() => setCurrentCategoryIndex((prev) => Math.max(0, prev - 1))}
@@ -1201,10 +1219,10 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                               <span>{isKhmer ? "ត្រឡប់ក្រោយ" : "Prev Group"}</span>
                             </button>
 
-                            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="font-mono text-xs font-medium tabular-nums text-neutral-500 dark:text-neutral-400">
                               {isKhmer
                                 ? `សំណួរទី ${currentCategoryIndex + 1} នៃ ${activeCategories.length}`
-                                : `${currentCategoryIndex + 1} of ${activeCategories.length}`}
+                                : `${currentCategoryIndex + 1} / ${activeCategories.length}`}
                             </span>
 
                             <button
@@ -1246,30 +1264,30 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                         <button
                           type="button"
                           onClick={() => setQuestionnaireActive(true)}
-                          className="diag-primary-button h-8 px-3"
+                          className="diag-secondary-button h-8 px-3"
                         >
-                          <DiagIcon name="fa-question-circle" className="h-3.5 w-3.5" />
+                          <DiagIcon name="fa-question-circle" className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                           <span>{isKhmer ? "របៀបសំណួរ" : "Guided Mode"}</span>
                         </button>
                       ) : undefined
                     }
                   >
                     <div className="min-w-0 space-y-4">
-                      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-                        <div className="min-w-0 rounded-2xl border border-slate-200/85 bg-slate-50/75 p-4 dark:border-slate-800 dark:bg-obsidian-950/60">
-                          <label htmlFor="symptom-search" className="text-xs font-bold text-slate-900 dark:text-white">
+                      <div className="grid min-w-0 gap-3.5 lg:grid-cols-[minmax(0,1fr)_300px]">
+                        <div className="min-w-0 rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-4">
+                          <label htmlFor="symptom-search" className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
                             {label("searchSymptom", "Search symptom")}
                           </label>
-                          <div className="relative mt-2.5">
-                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                              <DiagIcon name="fa-search" className="h-4 w-4" />
+                          <div className="relative mt-2">
+                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-400">
+                              <DiagIcon name="fa-search" className="h-3.5 w-3.5" />
                             </div>
                             <input
                               id="symptom-search"
                               type="text"
                               value={symptomSearch}
                               onChange={(event) => setSymptomSearch(event.target.value)}
-                              className="diag-input pl-10 pr-9 text-xs"
+                              className="diag-input pl-9 pr-9 text-xs"
                               placeholder={label("searchSymptom", "Search symptom")}
                             />
                             {symptomSearch && (
@@ -1277,7 +1295,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                 type="button"
                                 onClick={() => setSymptomSearch("")}
                                 aria-label="Clear symptom search"
-                                className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-obsidian-800 dark:hover:text-slate-200"
+                                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-200/70 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                               >
                                 <DiagIcon name="fa-times" className="h-3.5 w-3.5" />
                               </button>
@@ -1285,16 +1303,16 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                           </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200/85 bg-white p-4 dark:border-slate-800 dark:bg-obsidian-950/60">
+                        <div className="rounded-xl border border-neutral-200/80 bg-white p-3.5 dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-4">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-bold text-slate-900 dark:text-white">
+                            <p className="text-xs font-semibold text-neutral-900 dark:text-white">
                               {label("selectedSummary", "Selected")} ({selectedSymptoms.length})
                             </p>
                             {selectedSymptoms.length > 0 && (
                               <button
                                 type="button"
                                 onClick={() => setSelectedSymptoms([])}
-                                className="text-[11px] font-semibold text-rose-600 hover:underline dark:text-rose-400"
+                                className="text-[11px] font-medium text-rose-600 hover:underline dark:text-rose-400"
                               >
                                 {isKhmer ? "សម្អាតទាំងអស់" : "Clear all"}
                               </button>
@@ -1312,21 +1330,21 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                     key={symId}
                                     type="button"
                                     onClick={() => toggleSymptom(symId)}
-                                    className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300"
+                                    className="inline-flex items-center gap-1 rounded-md border border-neutral-200/90 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-800 transition-colors hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
                                   >
                                     <span className="max-w-[140px] truncate">{symLabel}</span>
-                                    <DiagIcon name="fa-times" className="h-2.5 w-2.5" />
+                                    <DiagIcon name="fa-times" className="h-2.5 w-2.5 text-neutral-400" />
                                   </button>
                                 );
                               })}
                               {selectedSymptoms.length > 6 && (
-                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-obsidian-800 dark:text-slate-300">
+                                <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                                   +{selectedSymptoms.length - 6}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
                               {label("noManualSelectionYet", "No symptoms selected yet.")}
                             </p>
                           )}
@@ -1334,7 +1352,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                       </div>
 
                       {allVisibleSymptoms.length ? (
-                        <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+                        <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                           {allVisibleSymptoms.map((symptom) => (
                             <SymptomCard
                               key={symptom.id}
@@ -1348,16 +1366,16 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                           ))}
                         </div>
                       ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center dark:border-slate-700 dark:bg-obsidian-950/60">
-                          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-obsidian-800">
-                            <DiagIcon name="fa-stethoscope" className="h-5 w-5" />
+                        <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50/40 px-5 py-8 text-center dark:border-neutral-800 dark:bg-neutral-950/40">
+                          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-400 dark:border-neutral-800 dark:bg-neutral-900">
+                            <DiagIcon name="fa-stethoscope" className="h-4 w-4" />
                           </div>
-                          <h3 className="mt-3 font-display text-base font-bold text-slate-900 dark:text-white">
+                          <h3 className="mt-3 font-display text-sm font-semibold text-neutral-900 dark:text-white">
                             {currentSymptoms.length
                               ? label("noSymptomsMatch", "No symptoms match your search.")
                               : label("noSymptoms", "No symptoms are available for this crop.")}
                           </h3>
-                          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                             {currentSymptoms.length
                               ? label("noSymptomsMatchDesc", "Try a different keyword or clear the search field.")
                               : label("noSymptomsDesc", "Go back and choose another crop or category to load a different symptom set.")}
@@ -1371,21 +1389,21 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
 
               {/* Sticky Live Suspects Feedback Panel */}
               <div className="diag-panel min-w-0 p-4 sm:p-5 lg:sticky lg:top-20">
-                <div className="mb-4 flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800/80">
+                <div className="mb-4 flex items-center justify-between gap-2 border-b border-neutral-200/80 pb-3 dark:border-neutral-800">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-sm font-semibold text-neutral-950 dark:text-white">
                       {isKhmer ? "ការវិនិច្ឆ័យផ្ទាល់" : "Live suspects analysis"}
                     </h3>
-                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
                       {isKhmer ? "ធ្វើបច្ចុប្បន្នភាពតាមចម្លើយរបស់អ្នក" : "Real-time updates based on answers"}
                     </p>
                   </div>
                   {evaluatingLive ? (
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                       <DiagIcon name="fa-spinner" className="h-3.5 w-3.5 animate-spin" />
                     </div>
                   ) : (
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   )}
                 </div>
 
@@ -1396,9 +1414,9 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                 ) : liveSuspects.length > 0 ? (
                   <div className="space-y-3.5">
                     {liveBestMatch && (
-                      <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/75 p-3.5 text-xs text-indigo-900 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-200">
-                        <p className="mb-1 flex items-center gap-1.5 text-xs font-bold">
-                          <DiagIcon name="fa-info-circle" className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+                      <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 text-xs text-emerald-950 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-200">
+                        <p className="mb-1 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                           <span>{isKhmer ? "ការសន្និដ្ឋានបណ្តោះអាសន្ន" : "Top Suspected Match"}</span>
                         </p>
                         <p className="leading-relaxed">
@@ -1413,40 +1431,40 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                       {liveSuspects.slice(0, 3).map((suspect, idx) => {
                         const barColor =
                           suspect.confidence_tier === "high"
-                            ? "bg-emerald-500"
+                            ? "bg-emerald-600 dark:bg-emerald-400"
                             : suspect.confidence_tier === "medium"
                               ? "bg-amber-500"
-                              : "bg-indigo-500";
+                              : "bg-neutral-400";
                         return (
                           <div
                             key={idx}
-                            className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 text-xs dark:border-slate-800 dark:bg-obsidian-950/60"
+                            className="space-y-2 rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-3 text-xs dark:border-neutral-800 dark:bg-neutral-950/60"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white font-mono text-[10px] font-bold text-slate-600 ring-1 ring-slate-200 dark:bg-obsidian-900 dark:text-slate-300 dark:ring-slate-800">
+                                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white font-mono text-[10px] font-semibold text-neutral-600 ring-1 ring-neutral-200/90 dark:bg-neutral-900 dark:text-neutral-300 dark:ring-neutral-800">
                                   #{idx + 1}
                                 </span>
-                                <p className="font-bold text-slate-900 dark:text-white">
+                                <p className="font-semibold text-neutral-950 dark:text-white">
                                   {suspect.disease_name}
                                 </p>
                               </div>
-                              <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                              <span className="font-mono font-semibold tabular-nums text-neutral-800 dark:text-neutral-200">
                                 {suspect.confidence_percent}%
                               </span>
                             </div>
 
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-obsidian-800">
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/80 dark:bg-neutral-800">
                               <div
                                 className={cn("h-1.5 rounded-full transition-all duration-300", barColor)}
                                 style={{ width: `${suspect.confidence_percent}%` }}
                               />
                             </div>
 
-                            <div className="space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                            <div className="space-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                               {suspect.matched_symptoms?.length > 0 && (
                                 <p className="line-clamp-2">
-                                  <strong className="text-slate-700 dark:text-slate-300">
+                                  <strong className="font-medium text-neutral-700 dark:text-neutral-300">
                                     {isKhmer ? "ត្រូវគ្នា៖" : "Matches:"}{" "}
                                   </strong>
                                   {suspect.matched_symptoms.join(", ")}
@@ -1454,7 +1472,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                               )}
                               {suspect.missing_symptoms?.length > 0 && (
                                 <p className="line-clamp-2">
-                                  <strong className="text-slate-700 dark:text-slate-300">
+                                  <strong className="font-medium text-neutral-700 dark:text-neutral-300">
                                     {isKhmer ? "មិនទាន់ឃើញ៖" : "Unconfirmed:"}{" "}
                                   </strong>
                                   {suspect.missing_symptoms.join(", ")}
@@ -1467,9 +1485,9 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                     </div>
                   </div>
                 ) : (
-                  <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
-                    <div className="mb-3 flex justify-center">
-                      <DiagIcon name="fa-microscope" className="h-7 w-7 animate-pulse text-slate-300 dark:text-slate-700" />
+                  <div className="py-8 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200/80 bg-neutral-50 text-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-500">
+                      <DiagIcon name="fa-microscope" className="h-4 w-4" />
                     </div>
                     <p className="px-3 leading-relaxed">
                       {isKhmer
@@ -1490,7 +1508,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                 title={label("stepReviewLabel", "Review + Submit")}
                 description={label("stepReviewDesc", "Review the diagnosis context, confirm the symptoms, and send the case for rule-based analysis.")}
               >
-                <div className="min-w-0 space-y-5">
+                <div className="min-w-0 space-y-4">
                   <ReviewList
                     title={label("selection", "Selection")}
                     icon="fa-seedling"
@@ -1513,21 +1531,21 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                     items={selectedSymptomNames}
                   />
 
-                  <div className="rounded-2xl border border-slate-200/85 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-obsidian-950/50 sm:p-5">
+                  <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-950/50 sm:p-5">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-300">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200/80 bg-white text-emerald-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-emerald-400">
                         <DiagIcon name="fa-robot" className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <p className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                           {label("diagnosisMode", "Diagnosis Engine")}
                         </p>
-                        <h3 className="break-words font-display text-base font-bold text-slate-900 dark:text-white">
+                        <h3 className="break-words font-display text-sm font-semibold text-neutral-950 dark:text-white">
                           {label("ruleBasedAnalysis", "Rule-based expert analysis")}
                         </h3>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mt-3 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                       {isKhmer
                         ? "ប្រព័ន្ធនឹងវិភាគដំណាំ រោគសញ្ញា កំណត់ចំណាំ និងរូបភាពរបស់អ្នក ដើម្បីផ្តល់លទ្ធផលជំងឺ និងវិធីព្យាបាល។"
                         : "Our expert rule engine evaluates your selected crop, observed symptoms, and any field image to produce a ranked treatment plan."}
@@ -1543,7 +1561,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                   title={label("freeTextNotes", "Additional Notes")}
                   description={label("freeTextNotesDesc", "Optional field notes add helpful weather, soil, or irrigation context.")}
                   aside={
-                    <span className="font-mono text-[11px] text-slate-400">
+                    <span className="font-mono text-[11px] tabular-nums text-neutral-400">
                       {freeTextNotes.length} / 1000
                     </span>
                   }
@@ -1567,7 +1585,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                     "Upload an optional field photo to attach to your diagnosis record.",
                   )}
                 >
-                  <div className="space-y-4">
+                  <div className="space-y-3.5">
                     {/* Hidden real file input */}
                     <input
                       ref={fileInputRef}
@@ -1582,12 +1600,12 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                     {/* Drop Zone / Preview Area */}
                     <div
                       className={cn(
-                        "relative cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300",
+                        "relative cursor-pointer overflow-hidden rounded-xl border border-dashed transition-colors duration-150",
                         isDragOver
-                          ? "scale-[1.01] border-emerald-400 bg-emerald-50 dark:bg-emerald-950/20"
+                          ? "border-neutral-900 bg-neutral-100/80 dark:border-white dark:bg-neutral-800/70"
                           : fieldImagePreview
-                            ? "border-slate-200 bg-transparent dark:border-slate-800"
-                            : "border-slate-300 bg-slate-50 hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:bg-emerald-950/10",
+                            ? "border-neutral-200 bg-transparent dark:border-neutral-800"
+                            : "border-neutral-300 bg-neutral-50/60 hover:border-neutral-400 hover:bg-neutral-100/50 dark:border-neutral-700 dark:bg-neutral-950/50 dark:hover:border-neutral-600",
                       )}
                       onClick={() => fileInputRef.current?.click()}
                       onDragOver={(e) => {
@@ -1612,29 +1630,29 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                               e.stopPropagation();
                               clearFieldImage();
                             }}
-                            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/70 text-xs text-white transition-colors hover:bg-red-600"
+                            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-950/75 text-xs text-white transition-colors hover:bg-rose-600"
                             title="Remove image"
                           >
                             <DiagIcon name="fa-times" className="h-3.5 w-3.5" />
                           </button>
                         </>
                       ) : (
-                        <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center transition-all">
+                        <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-10 text-center">
                           <div
                             className={cn(
-                              "flex h-16 w-16 items-center justify-center rounded-2xl transition-all duration-300",
+                              "flex h-12 w-12 items-center justify-center rounded-xl border transition-colors",
                               isDragOver
-                                ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40"
-                                : "bg-slate-100 text-slate-400 dark:bg-slate-800/80 dark:text-slate-500",
+                                ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+                                : "border-neutral-200/90 bg-white text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400",
                             )}
                           >
                             <DiagIcon
                               name={isDragOver ? "fa-cloud-upload-alt" : "fa-image"}
-                              className="h-7 w-7"
+                              className="h-5 w-5"
                             />
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                            <p className="text-xs font-semibold text-neutral-900 dark:text-white sm:text-[13px]">
                               {isDragOver
                                 ? isKhmer
                                   ? "ទម្លាក់រូបភាពនៅទីនេះ"
@@ -1643,7 +1661,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                                   ? "ចុច ឬ អូសរូបភាពដើម្បីបញ្ចូល"
                                   : "Click or drag & drop an image"}
                             </p>
-                            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                               {isKhmer ? "PNG, JPG, WEBP · អតិបរមា 5MB" : "PNG, JPG, WEBP · Max 5 MB"}
                             </p>
                           </div>
@@ -1652,13 +1670,13 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                     </div>
 
                     {/* Action button */}
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2.5">
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="diag-secondary-button"
+                        className="diag-secondary-button h-8 px-3"
                       >
-                        <DiagIcon name="fa-upload" className="h-4 w-4" />
+                        <DiagIcon name="fa-upload" className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                         {isKhmer ? "ជ្រើសរើសរូបភាព" : "Choose image"}
                       </button>
                     </div>
@@ -1668,10 +1686,10 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
             </div>
           ) : null}
 
-          <div className="diag-panel px-5 py-4">
+          <div className="diag-panel px-4 py-3.5 sm:px-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span className="inline-flex h-6 items-center rounded-full bg-slate-100 px-2.5 font-mono font-bold text-slate-700 dark:bg-obsidian-800 dark:text-slate-200">
+              <div className="flex items-center gap-2.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <span className="inline-flex h-6 items-center rounded-md bg-neutral-100 px-2 font-mono text-[11px] font-semibold tabular-nums text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                   {currentStep} / {steps.length}
                 </span>
                 <span>
@@ -1685,11 +1703,11 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                 </span>
               </div>
 
-              <div className="flex w-full items-center justify-end gap-2.5 sm:w-auto sm:flex-wrap">
+              <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:flex-wrap">
                 <button
                   type="button"
                   onClick={goBack}
-                  className="diag-secondary-button h-10 flex-1 justify-center px-4 sm:flex-initial"
+                  className="diag-secondary-button h-9 flex-1 justify-center px-3.5 sm:flex-initial"
                   disabled={currentStep === 1 || submitting}
                 >
                   <DiagIcon name="fa-arrow-left" className="h-3.5 w-3.5" />
@@ -1700,7 +1718,7 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                   <button
                     type="button"
                     onClick={goNext}
-                    className="diag-primary-button h-10 flex-1 justify-center px-5 sm:flex-initial"
+                    className="diag-primary-button h-9 flex-1 justify-center px-4 sm:flex-initial"
                     disabled={submitting}
                   >
                     <span>{label("next", "Next")}</span>
@@ -1709,12 +1727,12 @@ export default function DiagnosisWizardPage({ bootstrap }: { bootstrap: Record<s
                 ) : (
                   <button
                     type="submit"
-                    className="diag-primary-button h-10 flex-1 justify-center px-5 sm:flex-initial sm:px-6"
+                    className="diag-primary-button h-9 flex-1 justify-center px-5 sm:flex-initial"
                     disabled={submitting}
                   >
                     <DiagIcon
                       name={submitting ? "fa-circle-notch" : "fa-stethoscope"}
-                      className={cn("h-4 w-4", submitting && "animate-spin")}
+                      className={cn("h-3.5 w-3.5", submitting && "animate-spin")}
                     />
                     <span>{submitting ? label("analyzing", "Analyzing...") : label("diagnoseNow", "Diagnose now")}</span>
                   </button>
