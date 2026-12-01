@@ -117,6 +117,9 @@ export default function LoginActivityPage({
 
   const activeCount = activities.filter((a) => !a.revoked_at && !a.revoked).length;
 
+  const surfaceClass =
+    "rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-neutral-800 dark:bg-neutral-900/75 dark:shadow-none";
+
   return (
     <WorkspaceShell
       bootstrap={bootstrap}
@@ -128,9 +131,14 @@ export default function LoginActivityPage({
           type="button"
           onClick={reload}
           disabled={refreshing}
-          className="ai-btn-secondary h-9 px-3 text-xs"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-3 text-xs font-medium text-neutral-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          <RefreshCw
+            className={cn(
+              "h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400",
+              refreshing && "animate-spin",
+            )}
+          />
           <span>{isKhmer ? "ផ្ទុកឡើងវិញ" : "Refresh"}</span>
         </button>
       }
@@ -143,24 +151,24 @@ export default function LoginActivityPage({
         loginActivityUrl={bootstrap.urls.loginActivity || "/users/login-activity"}
       />
 
-      <div className="login-activity-container mx-auto w-full max-w-2xl space-y-5 pb-4">
-        {/* Mobile Platform Security Alert Banner */}
-        <div className="rounded-3xl border border-slate-200/85 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-obsidian-900 sm:p-5">
+      <div className="login-activity-container mx-auto w-full max-w-3xl space-y-6 pb-4">
+        {/* Active Sessions Overview Banner */}
+        <div className={cn(surfaceClass, "p-4 sm:p-5")}>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <div
                 className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
                   ACCOUNT_TONE_CLASSES.amber,
                 )}
               >
-                <ShieldAlert className="h-5 w-5" />
+                <ShieldAlert className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="font-display text-sm font-semibold text-neutral-950 dark:text-white">
                   {isKhmer ? "ឧបករណ៍កំពុងតភ្ជាប់" : "Active Sessions Overview"}
                 </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                   {isKhmer
                     ? "បើអ្នកសង្ស័យថាមានឧបករណ៍មិនស្គាល់ សូមចុចចាកចេញឧបករណ៍ផ្សេងទាំងអស់។"
                     : "Review signed-in devices and immediately sign out any unrecognized session."}
@@ -172,7 +180,7 @@ export default function LoginActivityPage({
               type="button"
               disabled={revokingOthers}
               onClick={handleRevokeOthers}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-rose-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-rose-500 disabled:opacity-60"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-rose-200/90 bg-rose-50/75 px-3.5 text-xs font-semibold text-rose-700 transition-colors hover:border-rose-600 hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:border-rose-500 dark:hover:bg-rose-600 dark:hover:text-white"
             >
               {revokingOthers ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -188,7 +196,7 @@ export default function LoginActivityPage({
         <div>
           <MobileSectionLabel
             right={
-              <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
+              <span className="font-mono text-[11px] font-medium tabular-nums text-neutral-400">
                 {activeCount} {isKhmer ? "សកម្ម" : "active"}
               </span>
             }
@@ -202,11 +210,11 @@ export default function LoginActivityPage({
               label={isKhmer ? "កំពុងផ្ទុកបញ្ជីឧបករណ៍..." : "Refreshing signed-in devices..."}
             />
           ) : activities.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-obsidian-900 dark:text-slate-400">
+            <div className="rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-10 text-center text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900/75 dark:text-neutral-400">
               {isKhmer ? "មិនទាន់មានទិន្នន័យសម័យចូលទេ។" : "No login activity recorded yet."}
             </div>
           ) : (
-            <div className="divide-y divide-slate-200/75 overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-obsidian-900">
+            <div className={cn(surfaceClass, "divide-y divide-neutral-200/80 overflow-hidden dark:divide-neutral-800")}>
               {activities.map((act) => {
                 const isMobile = (act.device_type || "").toLowerCase().includes("mobile");
                 const DeviceIcon = isMobile
@@ -230,49 +238,45 @@ export default function LoginActivityPage({
                 return (
                   <div
                     key={act.activity_id}
-                    className="login-activity-card flex flex-col justify-between gap-3 p-4 transition hover:bg-slate-50/70 dark:hover:bg-obsidian-850 sm:flex-row sm:items-center sm:p-5"
+                    className="login-activity-card flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-neutral-50/75 dark:hover:bg-neutral-800/35 sm:flex-row sm:items-center sm:p-5"
                   >
                     <div className="flex min-w-0 items-start gap-3">
                       <div
                         className={cn(
-                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border",
+                          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
                           isCurrent
                             ? ACCOUNT_TONE_CLASSES.emerald
-                            : isRevoked
-                              ? ACCOUNT_TONE_CLASSES.slate
-                              : ACCOUNT_TONE_CLASSES.blue,
+                            : ACCOUNT_TONE_CLASSES.slate,
                         )}
                       >
-                        <DeviceIcon className="h-5 w-5" />
+                        <DeviceIcon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="break-words font-display text-sm font-bold text-slate-900 dark:text-white">
+                          <h3 className="break-words font-display text-sm font-semibold text-neutral-950 dark:text-white">
                             {deviceName}
                           </h3>
                           {isCurrent && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2 py-0.5 text-[10.5px] font-medium text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
                               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                               {isKhmer ? "ឧបករណ៍នេះ" : "This Device"}
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                        <p className="mt-0.5 text-xs text-neutral-600 dark:text-neutral-300">
                           {act.browser || "Unknown Browser"} · {osName}
                         </p>
-                        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                          <span className="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-200">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-indigo-500" />
+                        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                          <span className="inline-flex items-center gap-1 font-medium text-neutral-700 dark:text-neutral-200">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
                             <span>{locationLabel}</span>
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
                             {routeLabel}
                           </span>
                         </p>
-                        <p className="mt-1 text-[11px] text-slate-400">
-                          {timeLabel}
-                        </p>
+                        <p className="mt-1 font-mono text-[11px] text-neutral-400">{timeLabel}</p>
                       </div>
                     </div>
 
@@ -282,7 +286,7 @@ export default function LoginActivityPage({
                           type="button"
                           disabled={busyId === act.activity_id}
                           onClick={() => handleRevoke(act.activity_id)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 text-xs font-bold text-rose-600 transition hover:bg-rose-500/20 disabled:opacity-60 dark:text-rose-300"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
                         >
                           {busyId === act.activity_id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -292,7 +296,7 @@ export default function LoginActivityPage({
                           <span>{isKhmer ? "បញ្ឈប់" : "Revoke"}</span>
                         </button>
                       ) : (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500 dark:bg-obsidian-800 dark:text-slate-400">
+                        <span className="rounded-md bg-neutral-100 px-2.5 py-1 text-[11px] font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
                           {isKhmer ? "បានបិទ" : "Signed out"}
                         </span>
                       )}

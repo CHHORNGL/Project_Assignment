@@ -1,5 +1,5 @@
 import React from "react";
-import { MonitorSmartphone, ShieldCheck, SlidersHorizontal, UserCircle } from "lucide-react";
+import { MonitorSmartphone, SlidersHorizontal, UserCircle } from "lucide-react";
 import type { LanguageCode } from "@/types/app";
 import { cn } from "@/lib/utils";
 
@@ -15,8 +15,7 @@ interface AccountHeaderTabsProps {
 }
 
 /**
- * Mobile-platform segmented navigation bar linking Profile & Security,
- * Preferences, and Devices & Sessions.
+ * Segmented navigation bar linking Profile & Security, Preferences, and Devices & Sessions.
  */
 export function AccountHeaderTabs({
   active,
@@ -57,11 +56,11 @@ export function AccountHeaderTabs({
   return (
     <div
       style={{ ["--stagger" as string]: 0 }}
-      className="ai-stagger mx-auto mb-5 flex w-full max-w-2xl flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
+      className="ai-stagger mx-auto mb-6 flex w-full max-w-3xl flex-col gap-3 border-b border-neutral-200/80 pb-5 dark:border-neutral-800/80 sm:flex-row sm:items-center sm:justify-between"
     >
       <nav
         aria-label={isKhmer ? "ការរុករកគណនី" : "Account sections"}
-        className="grid flex-1 grid-cols-3 gap-1 rounded-2xl border border-slate-200/80 bg-slate-100/90 p-1 shadow-sm dark:border-slate-800 dark:bg-obsidian-900"
+        className="grid w-full grid-cols-3 gap-0.5 rounded-lg border border-neutral-200/90 bg-neutral-100/80 p-0.5 dark:border-neutral-800 dark:bg-neutral-900 sm:w-auto sm:min-w-[320px]"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -72,10 +71,10 @@ export function AccountHeaderTabs({
               href={tab.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-all duration-150",
+                "flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium transition-all duration-150",
                 isActive
-                  ? "bg-white text-indigo-600 shadow-sm dark:bg-indigo-600 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100",
+                  ? "bg-white font-semibold text-neutral-950 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-neutral-200/70 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700"
+                  : "text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white",
               )}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -88,13 +87,19 @@ export function AccountHeaderTabs({
       {typeof twoFactorEnabled === "boolean" && (
         <div
           className={cn(
-            "inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border px-3 py-1.5 text-[11px] font-bold sm:self-auto",
+            "inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border px-2.5 py-1 text-[11px] font-medium sm:self-auto",
             twoFactorEnabled
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-              : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+              ? "border-emerald-200/80 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300"
+              : "border-amber-200/80 bg-amber-50/70 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300",
           )}
         >
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              twoFactorEnabled ? "bg-emerald-500" : "bg-amber-500",
+            )}
+            aria-hidden="true"
+          />
           <span>
             {twoFactorEnabled
               ? isKhmer
