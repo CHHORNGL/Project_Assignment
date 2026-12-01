@@ -186,7 +186,7 @@ export function AvatarCropModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-neutral-950/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={isKhmer ? "កាត់រូបភាពប្រវត្តិរូប" : "Crop Profile Image"}
@@ -194,14 +194,14 @@ export function AvatarCropModal({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-obsidian-900">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-900">
         {/* Modal Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3.5 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-3 border-b border-neutral-200/80 px-5 py-3.5 dark:border-neutral-800">
           <div className="min-w-0">
-            <h3 className="truncate font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+            <h3 className="truncate font-display text-sm font-semibold text-neutral-950 dark:text-white sm:text-base">
               {isKhmer ? "កាត់រូបភាពប្រវត្តិរូប" : "Crop Profile Photo"}
             </h3>
-            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-neutral-500 dark:text-neutral-400">
               <Move className="h-3 w-3 shrink-0" />
               <span>
                 {isKhmer
@@ -214,14 +214,14 @@ export function AvatarCropModal({
             type="button"
             onClick={onCancel}
             aria-label={isKhmer ? "បិទ" : "Close"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-obsidian-800"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200/90 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Crop Viewport */}
-        <div className="flex flex-col items-center bg-slate-950/95 px-4 py-5">
+        <div className="flex flex-col items-center bg-neutral-950 px-4 py-5">
           <div
             ref={stageRef}
             onPointerDown={handlePointerDown}
@@ -229,7 +229,7 @@ export function AvatarCropModal({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onWheel={handleWheel}
-            className="relative h-[260px] w-[260px] cursor-grab touch-none select-none overflow-hidden rounded-2xl bg-slate-900 active:cursor-grabbing sm:h-[296px] sm:w-[296px]"
+            className="relative h-[260px] w-[260px] cursor-grab touch-none select-none overflow-hidden rounded-xl bg-neutral-900 active:cursor-grabbing sm:h-[296px] sm:w-[296px]"
           >
             <img
               ref={imgRef}
@@ -254,7 +254,7 @@ export function AvatarCropModal({
             {/* Circular Avatar Cutout Guide */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border-2 border-white/85 shadow-[0_0_0_9999px_rgba(2,6,23,0.58)]"
+              className="pointer-events-none absolute inset-0 rounded-full border-2 border-white/85 shadow-[0_0_0_9999px_rgba(9,9,11,0.62)]"
             />
           </div>
         </div>
@@ -266,7 +266,7 @@ export function AvatarCropModal({
               type="button"
               onClick={() => setZoom((z) => Number(Math.max(1, z - 0.15).toFixed(2)))}
               aria-label="Zoom out"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-obsidian-800"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200/90 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-950 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               <ZoomOut className="h-4 w-4" />
             </button>
@@ -279,14 +279,14 @@ export function AvatarCropModal({
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
               aria-label={isKhmer ? "កម្រិតពង្រីក" : "Zoom"}
-              className="h-2 w-full cursor-pointer accent-indigo-600"
+              className="h-1.5 w-full cursor-pointer accent-neutral-900 dark:accent-white"
             />
 
             <button
               type="button"
               onClick={() => setZoom((z) => Number(Math.min(3, z + 0.15).toFixed(2)))}
               aria-label="Zoom in"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-obsidian-800"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200/90 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-950 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               <ZoomIn className="h-4 w-4" />
             </button>
@@ -297,7 +297,7 @@ export function AvatarCropModal({
               <button
                 type="button"
                 onClick={() => setRotation((r) => (r + 90) % 360)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-obsidian-850 dark:text-slate-200"
+                className="diag-secondary-button h-8 px-3"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 <span>{isKhmer ? "បង្វិល 90°" : "Rotate"}</span>
@@ -309,7 +309,7 @@ export function AvatarCropModal({
                   setRotation(0);
                   setOffset({ x: 0, y: 0 });
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-obsidian-850 dark:text-slate-300"
+                className="diag-secondary-button h-8 px-3"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>{isKhmer ? "កំណត់ឡើងវិញ" : "Reset"}</span>
@@ -320,7 +320,7 @@ export function AvatarCropModal({
               <button
                 type="button"
                 onClick={onCancel}
-                className="ai-btn-secondary h-9 px-3.5 text-xs"
+                className="diag-secondary-button h-8 px-3.5"
               >
                 {isKhmer ? "បោះបង់" : "Cancel"}
               </button>
@@ -328,7 +328,7 @@ export function AvatarCropModal({
                 type="button"
                 disabled={saving || naturalSize.width <= 0}
                 onClick={() => void handleConfirm()}
-                className="ai-btn-primary h-9 px-4 text-xs"
+                className="diag-primary-button h-8 px-3.5"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>{isKhmer ? "ប្រើរូបភាពនេះ" : "Apply Crop"}</span>
