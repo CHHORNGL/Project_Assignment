@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  ArrowUp,
+  ArrowUpRight,
   Bot,
   Check,
   Copy,
@@ -13,9 +15,8 @@ import {
   Pin,
   Plus,
   Search,
-  Send,
   ShieldCheck,
-  Sparkles,
+  Sprout,
   Stethoscope,
   Trash2,
   User,
@@ -118,7 +119,7 @@ function renderInlineSegments(line: string): React.ReactNode {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-slate-900 dark:text-white">
+        <strong key={idx} className="font-semibold text-neutral-950 dark:text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -127,7 +128,7 @@ function renderInlineSegments(line: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] text-indigo-700 dark:bg-obsidian-800 dark:text-indigo-300"
+          className="rounded-md border border-neutral-200/80 bg-neutral-100/80 px-1.5 py-0.5 font-mono text-[12px] text-neutral-800 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
         >
           {part.slice(1, -1)}
         </code>
@@ -150,7 +151,7 @@ function formatAiMessage(text: string): React.ReactNode {
           return (
             <h4
               key={idx}
-              className="pt-1 font-display text-[13.5px] font-bold tracking-tight text-slate-900 first:pt-0 dark:text-white"
+              className="pt-1.5 font-display text-[13.5px] font-semibold tracking-tight text-neutral-950 first:pt-0 dark:text-white"
             >
               {renderInlineSegments(headingMatch[1])}
             </h4>
@@ -160,8 +161,8 @@ function formatAiMessage(text: string): React.ReactNode {
         const bulletMatch = line.match(/^[-*•]\s+(.*)$/);
         if (bulletMatch) {
           return (
-            <div key={idx} className="flex items-start gap-2 pl-0.5">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500/75 dark:bg-indigo-400/75" />
+            <div key={idx} className="flex items-start gap-2.5 pl-0.5">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-400 dark:bg-neutral-500" />
               <span className="min-w-0 flex-1 leading-relaxed">
                 {renderInlineSegments(bulletMatch[1])}
               </span>
@@ -172,8 +173,8 @@ function formatAiMessage(text: string): React.ReactNode {
         const numMatch = line.match(/^(\d+[.)])\s+(.*)$/);
         if (numMatch) {
           return (
-            <div key={idx} className="flex items-start gap-1.5 pl-0.5">
-              <span className="shrink-0 font-semibold text-indigo-600 dark:text-indigo-300">
+            <div key={idx} className="flex items-start gap-2 pl-0.5">
+              <span className="shrink-0 font-mono text-xs font-semibold text-neutral-500 dark:text-neutral-400">
                 {numMatch[1]}
               </span>
               <span className="min-w-0 flex-1 leading-relaxed">
@@ -623,18 +624,18 @@ export default function FarmerChatPage({
             e.preventDefault();
             void handleRenameSubmit(s);
           }}
-          className="flex items-center gap-1 rounded-xl border border-indigo-400 bg-white p-1.5 dark:bg-obsidian-950"
+          className="flex items-center gap-1 rounded-lg border border-neutral-900 bg-white p-1 dark:border-neutral-300 dark:bg-neutral-900"
         >
           <input
             type="text"
             autoFocus
             value={editingTitle}
             onChange={(e) => setEditingTitle(e.target.value)}
-            className="min-w-0 flex-1 bg-transparent px-1.5 py-0.5 text-xs focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-1.5 py-0.5 text-xs text-neutral-950 focus:outline-none dark:text-white"
           />
           <button
             type="submit"
-            className="rounded-lg bg-indigo-600 p-1 text-white"
+            className="rounded-md bg-neutral-900 p-1 text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-950"
             title={isKhmer ? "រក្សាទុក" : "Save"}
           >
             <Check className="h-3 w-3" />
@@ -642,7 +643,7 @@ export default function FarmerChatPage({
           <button
             type="button"
             onClick={() => setEditingId(null)}
-            className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            className="rounded-md p-1 text-neutral-400 transition-colors hover:text-neutral-700 dark:hover:text-neutral-200"
             title={isKhmer ? "បោះបង់" : "Cancel"}
           >
             <X className="h-3 w-3" />
@@ -655,23 +656,23 @@ export default function FarmerChatPage({
       return (
         <div
           key={s.id}
-          className="flex items-center justify-between gap-2 rounded-xl border border-rose-300 bg-rose-50 px-2.5 py-2 text-xs text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/35 dark:text-rose-200"
+          className="flex items-center justify-between gap-2 rounded-lg border border-rose-200/90 bg-rose-50/80 px-2.5 py-2 text-xs text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-200"
         >
-          <span className="truncate font-semibold">
+          <span className="truncate font-medium">
             {isKhmer ? "លុបការសន្ទនា?" : "Delete thread?"}
           </span>
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => void handleDelete(s)}
-              className="rounded-lg bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-rose-700"
+              className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-semibold text-white transition-colors hover:bg-rose-700"
             >
               {isKhmer ? "លុប" : "Yes"}
             </button>
             <button
               type="button"
               onClick={() => setConfirmDeleteId(null)}
-              className="rounded-lg border border-rose-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-obsidian-900 dark:text-slate-300"
+              className="rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
             >
               {isKhmer ? "ទេ" : "No"}
             </button>
@@ -684,10 +685,10 @@ export default function FarmerChatPage({
       <div
         key={s.id}
         className={cn(
-          "group flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition",
+          "group flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors",
           isCurrent
-            ? "bg-indigo-50/90 text-indigo-800 ring-1 ring-indigo-500/20 dark:bg-indigo-500/15 dark:text-indigo-200 dark:ring-indigo-400/25"
-            : "text-slate-700 hover:bg-slate-100/90 dark:text-slate-200 dark:hover:bg-obsidian-800/80",
+            ? "bg-white text-neutral-950 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-neutral-200/90 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700/80"
+            : "text-neutral-700 hover:bg-neutral-200/55 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800/50 dark:hover:text-white",
         )}
       >
         <a
@@ -699,12 +700,12 @@ export default function FarmerChatPage({
             {s.isPinned && (
               <Pin className="h-3 w-3 shrink-0 text-amber-500 dark:text-amber-400" />
             )}
-            <span className={cn("truncate", isCurrent ? "font-bold" : "font-medium")}>
+            <span className={cn("truncate", isCurrent ? "font-semibold" : "font-medium")}>
               {s.title}
             </span>
           </div>
           {s.updatedAt && (
-            <p className="mt-0.5 text-[10.5px] text-slate-400 dark:text-slate-500">
+            <p className="mt-0.5 font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
               {formatShortDate(s.updatedAt)}
             </p>
           )}
@@ -719,9 +720,9 @@ export default function FarmerChatPage({
             type="button"
             onClick={() => void handlePin(s)}
             title={s.isPinned ? (isKhmer ? "ដកខ្ទាស់" : "Unpin") : isKhmer ? "ខ្ទាស់" : "Pin"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-amber-600 dark:hover:bg-obsidian-900 dark:hover:text-amber-400 sm:h-7 sm:w-7"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-amber-600 dark:hover:bg-neutral-700/70 dark:hover:text-amber-400"
           >
-            <Pin className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+            <Pin className="h-3 w-3" />
           </button>
           <button
             type="button"
@@ -731,9 +732,9 @@ export default function FarmerChatPage({
               setConfirmDeleteId(null);
             }}
             title={isKhmer ? "ប្តូរឈ្មោះ" : "Rename"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition hover:bg-white hover:text-indigo-600 dark:hover:bg-obsidian-900 dark:hover:text-indigo-300 sm:h-7 sm:w-7"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-700/70 dark:hover:text-white"
           >
-            <Pencil className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+            <Pencil className="h-3 w-3" />
           </button>
           <button
             type="button"
@@ -742,9 +743,9 @@ export default function FarmerChatPage({
               setEditingId(null);
             }}
             title={isKhmer ? "លុប" : "Delete"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 sm:h-7 sm:w-7"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
           >
-            <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+            <Trash2 className="h-3 w-3" />
           </button>
         </div>
       </div>
@@ -753,19 +754,19 @@ export default function FarmerChatPage({
 
   const renderSidebarContent = (onCloseMobile?: () => void) => (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200/75 px-3.5 py-3 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200/80 px-3.5 py-3 dark:border-neutral-800">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             {sections.history || (isKhmer ? "ប្រវត្តិសន្ទនា" : "Conversations")}
           </span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-obsidian-800 dark:text-slate-300">
+          <span className="rounded-md bg-neutral-200/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
             {sessions.length}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
           <a
             href={d.newChatUrl}
-            className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-indigo-700"
+            className="inline-flex h-7 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
             <Plus className="h-3 w-3" />
             <span>{isKhmer ? "ថ្មី" : "New"}</span>
@@ -775,7 +776,7 @@ export default function FarmerChatPage({
               type="button"
               onClick={onCloseMobile}
               aria-label={isKhmer ? "បិទ" : "Close"}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-obsidian-950 dark:text-slate-300"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-200/90 bg-white text-neutral-500 transition-colors hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -783,22 +784,22 @@ export default function FarmerChatPage({
         </div>
       </div>
 
-      <div className="border-b border-slate-200/75 p-2.5 dark:border-slate-800">
+      <div className="border-b border-neutral-200/80 p-2.5 dark:border-neutral-800">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
             value={sessionQuery}
             onChange={(e) => setSessionQuery(e.target.value)}
             placeholder={isKhmer ? "ស្វែងរកការសន្ទនា..." : "Search threads..."}
-            className="ai-input h-8 py-1 pl-10 pr-8 text-xs"
+            className="diag-input h-8 py-1 pl-9 pr-8 text-xs"
           />
           {sessionQuery && (
             <button
               type="button"
               onClick={() => setSessionQuery("")}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
             >
               <X className="h-3 w-3" />
             </button>
@@ -808,7 +809,7 @@ export default function FarmerChatPage({
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-2.5">
         {pinnedSessions.length === 0 && recentSessions.length === 0 ? (
-          <div className="px-3 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+          <div className="px-3 py-10 text-center text-xs text-neutral-500 dark:text-neutral-400">
             <MessageSquare className="mx-auto mb-2 h-5 w-5 opacity-40" />
             <p>
               {sessionQuery
@@ -824,7 +825,7 @@ export default function FarmerChatPage({
           <>
             {pinnedSessions.length > 0 && (
               <div>
-                <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <p className="px-2 pb-1 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                   {isKhmer ? "បានខ្ទាស់" : "Pinned"}
                 </p>
                 <div className="space-y-1">{pinnedSessions.map(renderSessionRow)}</div>
@@ -834,7 +835,7 @@ export default function FarmerChatPage({
             {recentSessions.length > 0 && (
               <div>
                 {pinnedSessions.length > 0 && (
-                  <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="px-2 pb-1 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
                     {isKhmer ? "ថ្មីៗ" : "Recent"}
                   </p>
                 )}
@@ -855,54 +856,64 @@ export default function FarmerChatPage({
       pageSubtitle={bootstrap.ui.pageSubtitle}
       headerActions={
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-300 sm:inline-flex">
-            {isUnlimited ? <Crown className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
-            <span>
+          <span className="hidden h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-2.5 text-xs font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 sm:inline-flex">
+            {isUnlimited ? (
+              <Crown className="h-3.5 w-3.5 text-amber-500" />
+            ) : (
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            )}
+            <span className="font-mono font-semibold tabular-nums">
               {isUnlimited
                 ? isKhmer
-                  ? "គ្មានដែនកំណត់"
-                  : "Unlimited Pro"
-                : `${credits} ${isKhmer ? "ក្រេឌីត" : "Credits"}`}
+                  ? "Pro"
+                  : "Unlimited"
+                : credits}
             </span>
+            {!isUnlimited && (
+              <span className="text-neutral-500 dark:text-neutral-400">
+                {isKhmer ? "ក្រេឌីត" : "credits"}
+              </span>
+            )}
           </span>
           <a
             href={d.diagnoseUrl}
-            className="ai-btn-secondary hidden h-9 gap-1.5 px-3 text-xs md:inline-flex"
+            className="hidden h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-3 text-xs font-medium text-neutral-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800 md:inline-flex"
           >
-            <Stethoscope className="h-3.5 w-3.5 text-indigo-500" />
+            <Stethoscope className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
             <span>{sections.diagnose || (isKhmer ? "វិនិច្ឆ័យដំណាំ" : "Crop Diagnosis")}</span>
           </a>
         </div>
       }
     >
-      <div className="grid min-w-0 gap-4 lg:grid-cols-12">
+      {/* Unified Split-Pane Conversation Studio */}
+      <div className="grid min-w-0 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-neutral-800 dark:bg-neutral-900/80 dark:shadow-none lg:grid-cols-12 lg:divide-x lg:divide-neutral-200/80 dark:lg:divide-neutral-800">
         {/* Desktop Conversations Rail */}
-        <aside className="ai-surface hidden h-[calc(100dvh-11.25rem)] min-h-[460px] max-h-[820px] min-w-0 flex-col overflow-hidden lg:col-span-4 lg:flex xl:col-span-3">
+        <aside className="hidden h-[calc(100dvh-7.5rem)] min-h-[500px] max-h-[860px] min-w-0 flex-col overflow-hidden bg-neutral-50/75 dark:bg-neutral-950/50 lg:col-span-4 lg:flex xl:col-span-3">
           {renderSidebarContent()}
         </aside>
 
-        {/* Main Conversation Studio */}
-        <section className="ai-surface flex h-[calc(100dvh-14.5rem-env(safe-area-inset-bottom))] min-h-[320px] max-h-[820px] min-w-0 flex-col overflow-hidden sm:h-[calc(100dvh-11.25rem)] sm:min-h-[400px] lg:col-span-8 xl:col-span-9">
-          {/* Clean Active Thread Header */}
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/75 bg-white/95 px-3 py-2.5 dark:border-slate-800/80 dark:bg-obsidian-900/95 sm:gap-3 sm:px-5 sm:py-3">
-            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+        {/* Main Conversation Stage */}
+        <section className="flex h-[calc(100dvh-14.5rem-env(safe-area-inset-bottom))] min-h-[340px] max-h-[860px] min-w-0 flex-col overflow-hidden bg-white dark:bg-neutral-900/75 sm:h-[calc(100dvh-11.25rem)] sm:min-h-[420px] lg:col-span-8 lg:h-[calc(100dvh-7.5rem)] lg:min-h-[500px] xl:col-span-9">
+          {/* Minimal Active Thread Header */}
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200/80 bg-white px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-900/90 sm:gap-3 sm:px-5 sm:py-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(true)}
-                className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-800 dark:bg-obsidian-950 dark:text-slate-300 lg:hidden"
+                className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200/90 bg-white text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 lg:hidden"
                 aria-label={isKhmer ? "បើកប្រវត្តិសន្ទនា" : "Open conversations"}
               >
                 <PanelLeft className="h-4 w-4" />
                 {sessions.length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-600 px-1 text-[9px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neutral-900 px-1 font-mono text-[9px] font-bold text-white ring-2 ring-white dark:bg-white dark:text-neutral-950 dark:ring-neutral-900">
                     {sessions.length}
                   </span>
                 )}
               </button>
 
-              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm">
-                <Sparkles className="h-4 w-4" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-obsidian-900" />
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200/90 bg-neutral-50 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-100">
+                <Sprout className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-neutral-900" />
               </div>
 
               <div className="min-w-0 flex-1">
@@ -919,25 +930,25 @@ export default function FarmerChatPage({
                       autoFocus
                       value={headerEditTitle}
                       onChange={(e) => setHeaderEditTitle(e.target.value)}
-                      className="ai-input h-7 max-w-xs px-2 py-0.5 text-xs font-semibold"
+                      className="diag-input h-7 max-w-xs px-2 py-0.5 text-xs font-medium"
                     />
                     <button
                       type="submit"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-neutral-900 text-white dark:bg-white dark:text-neutral-950"
                     >
                       <Check className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setHeaderEditing(false)}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-500 dark:border-slate-700"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 text-neutral-500 dark:border-neutral-700"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </form>
                 ) : (
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <h2 className="truncate font-display text-sm font-bold text-slate-900 dark:text-white">
+                    <h2 className="truncate font-display text-sm font-semibold text-neutral-950 dark:text-white">
                       {activeTitle}
                     </h2>
                     {activeSessionRecord && (
@@ -948,14 +959,14 @@ export default function FarmerChatPage({
                           setHeaderEditing(true);
                         }}
                         title={isKhmer ? "ប្តូរឈ្មោះ" : "Rename thread"}
-                        className="rounded p-1 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-obsidian-800 dark:hover:text-indigo-300"
+                        className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
                     )}
                   </div>
                 )}
-                <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                   {sections.online ||
                     (isKhmer
                       ? "AGRI AI អនឡាញ · អ្នកជំនាញកសិកម្ម"
@@ -968,7 +979,7 @@ export default function FarmerChatPage({
               <a
                 href={d.newChatUrl}
                 title={isKhmer ? "ការសន្ទនាថ្មី" : "New Chat"}
-                className="inline-flex h-8 items-center gap-1 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-2.5 text-xs font-bold text-indigo-600 transition hover:bg-indigo-500/20 dark:text-indigo-300 lg:hidden"
+                className="inline-flex h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 lg:hidden"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{isKhmer ? "ថ្មី" : "New"}</span>
@@ -976,9 +987,9 @@ export default function FarmerChatPage({
               <a
                 href={d.diagnoseUrl}
                 title={sections.diagnose || (isKhmer ? "វិនិច្ឆ័យ" : "Diagnose")}
-                className="ai-btn-secondary h-8 gap-1.5 px-2.5 text-xs md:hidden"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200/90 bg-white px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 md:hidden"
               >
-                <Stethoscope className="h-3.5 w-3.5 text-indigo-500" />
+                <Stethoscope className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                 <span className="hidden sm:inline">
                   {sections.diagnose || (isKhmer ? "វិនិច្ឆ័យ" : "Diagnose")}
                 </span>
@@ -986,22 +997,22 @@ export default function FarmerChatPage({
             </div>
           </div>
 
-          {/* Airy Message Viewport */}
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50/60 px-3.5 py-5 dark:bg-obsidian-950/60 sm:px-6">
+          {/* Editorial Message Viewport */}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fafafa]/70 px-3.5 py-5 dark:bg-neutral-950/35 sm:px-6">
             {messages.length === 0 ? (
-              <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-4 text-center">
-                <div className="mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 shadow-sm dark:text-indigo-300">
-                  <Bot className="h-7 w-7" />
+              <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-6 text-center">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200/90 bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:border-neutral-800 dark:bg-neutral-900 dark:text-white">
+                  <Sprout className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <h3 className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                <h3 className="font-display text-xl font-semibold tracking-tight text-neutral-950 dark:text-white sm:text-2xl">
                   {sections.emptyTitle ||
-                    (isKhmer ? "សួរជំនួយការ AI កសិកម្ម" : "Ask Agricultural Expert")}
+                    (isKhmer ? "សួរអ្នកជំនាញកសិកម្ម AI" : "Ask Agricultural Expert")}
                 </h3>
-                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400 sm:text-sm">
+                <p className="mt-1.5 max-w-md text-xs leading-relaxed text-neutral-500 dark:text-neutral-400 sm:text-[13.5px]">
                   {sections.emptyText ||
                     (isKhmer
-                      ? "ពិពណ៌នាអំពីរោគសញ្ញាដំណាំ ឬបង្ហោះរូបភាពស្លឹកដើម្បីទទួលបានដំណោះស្រាយច្បាស់លាស់។"
-                      : "Describe field symptoms or attach a crop leaf photo for structured diagnosis and treatment guidance.")}
+                      ? "សួរអំពីរោគសញ្ញាដំណាំ ការគ្រប់គ្រងសត្វល្អិត សុខភាពដី និងវិធីព្យាបាល ឬភ្ជាប់រូបភាពចម្ការ។"
+                      : "Ask about crop symptoms, pest management, soil health, or treatment plans — or attach a field photo for context.")}
                 </p>
 
                 <div className="mt-6 grid w-full gap-2.5 text-left sm:grid-cols-3">
@@ -1010,20 +1021,19 @@ export default function FarmerChatPage({
                       key={item.title}
                       type="button"
                       onClick={() => void sendMessage(item.prompt)}
-                      className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-sm dark:border-slate-800 dark:bg-obsidian-900 dark:hover:border-indigo-500/50"
+                      className="group flex flex-col justify-between rounded-xl border border-neutral-200/90 bg-white p-3.5 text-left transition-colors hover:border-neutral-300 hover:bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-900/75 dark:hover:border-neutral-700 dark:hover:bg-neutral-900"
                     >
                       <div>
-                        <p className="text-xs font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
-                          {item.title}
-                        </p>
-                        <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-xs font-semibold text-neutral-900 dark:text-white">
+                            {item.title}
+                          </p>
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-neutral-700 dark:group-hover:text-neutral-200" />
+                        </div>
+                        <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                           {item.prompt}
                         </p>
                       </div>
-                      <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
-                        <Sparkles className="h-3 w-3" />
-                        <span>{isKhmer ? "សួរឥឡូវ" : "Use prompt"}</span>
-                      </span>
                     </button>
                   ))}
                 </div>
@@ -1039,41 +1049,41 @@ export default function FarmerChatPage({
                     <div
                       key={m.id}
                       className={cn(
-                        "flex items-end gap-2.5",
+                        "flex items-start gap-2.5",
                         isFarmer ? "flex-row-reverse" : "flex-row",
                       )}
                     >
                       <span
                         className={cn(
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl shadow-sm",
+                          "mt-5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border",
                           isFarmer
-                            ? "bg-indigo-600 text-white"
+                            ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
                             : isHumanExpert
-                              ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
-                              : "border border-slate-200 bg-white text-indigo-600 dark:border-slate-700 dark:bg-obsidian-900 dark:text-indigo-300",
+                              ? "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                              : "border-neutral-200/90 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200",
                         )}
                       >
                         {isFarmer ? (
-                          <User className="h-4 w-4" />
+                          <User className="h-3.5 w-3.5" />
                         ) : isHumanExpert ? (
-                          <ShieldCheck className="h-4 w-4" />
+                          <ShieldCheck className="h-3.5 w-3.5" />
                         ) : (
-                          <Bot className="h-4 w-4" />
+                          <Bot className="h-3.5 w-3.5" />
                         )}
                       </span>
 
                       <div
                         className={cn(
-                          "flex min-w-0 max-w-[88%] flex-col sm:max-w-[80%]",
+                          "flex min-w-0 max-w-[88%] flex-col sm:max-w-[82%]",
                           isFarmer ? "items-end" : "items-start",
                         )}
                       >
-                        <div className="mb-1 flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-[10.5px] text-slate-400">
-                          <span className="font-semibold text-slate-600 dark:text-slate-300">
+                        <div className="mb-1 flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-[10.5px] text-neutral-400">
+                          <span className="font-medium text-neutral-600 dark:text-neutral-300">
                             {m.authorName}
                           </span>
                           {isHumanExpert && (
-                            <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300">
+                            <span className="rounded-md border border-emerald-200/80 bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
                               {isKhmer ? "អ្នកជំនាញ" : "Specialist"}
                             </span>
                           )}
@@ -1084,16 +1094,16 @@ export default function FarmerChatPage({
 
                         <div
                           className={cn(
-                            "max-w-full min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-sm sm:px-4 sm:py-3",
+                            "max-w-full min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed sm:px-4 sm:py-3",
                             isFarmer
-                              ? "rounded-br-sm bg-indigo-600 text-white"
+                              ? "rounded-tr-sm bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-950"
                               : isHumanExpert
-                                ? "rounded-bl-sm border border-emerald-500/30 bg-white text-slate-800 dark:border-emerald-500/25 dark:bg-obsidian-900 dark:text-slate-100"
-                                : "rounded-bl-sm border border-slate-200/85 bg-white text-slate-800 dark:border-slate-800 dark:bg-obsidian-900 dark:text-slate-100",
+                                ? "rounded-tl-sm border border-emerald-200/80 bg-white text-neutral-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-emerald-500/25 dark:bg-neutral-900 dark:text-neutral-100"
+                                : "rounded-tl-sm border border-neutral-200/90 bg-white text-neutral-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100",
                           )}
                         >
                           {m.localAttachmentUrl && (
-                            <div className="mb-2 overflow-hidden rounded-xl border border-white/20">
+                            <div className="mb-2 overflow-hidden rounded-xl border border-white/15">
                               <img
                                 src={m.localAttachmentUrl}
                                 alt={m.localAttachmentName || "Uploaded crop"}
@@ -1109,15 +1119,15 @@ export default function FarmerChatPage({
                         </div>
 
                         {!isFarmer && (
-                          <div className="mt-1.5 flex items-center gap-1.5 px-1 text-[11px] text-slate-400">
+                          <div className="mt-1.5 flex items-center gap-1 px-0.5 text-[11px] text-neutral-400">
                             <button
                               type="button"
                               onClick={() => void handleCopy(m.id, m.message)}
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 transition hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-obsidian-800 dark:hover:text-slate-200"
+                              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 transition-colors hover:bg-neutral-200/60 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                             >
                               {copiedId === m.id ? (
                                 <>
-                                  <Check className="h-3 w-3 text-emerald-500" />
+                                  <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                                   <span>{isKhmer ? "បានចម្លង" : "Copied"}</span>
                                 </>
                               ) : (
@@ -1131,10 +1141,10 @@ export default function FarmerChatPage({
                               type="button"
                               onClick={() => handleSpeak(m.id, m.message)}
                               className={cn(
-                                "inline-flex items-center gap-1 rounded-lg px-2 py-0.5 transition",
+                                "inline-flex items-center gap-1 rounded-md px-2 py-0.5 transition-colors",
                                 speaking
-                                  ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300"
-                                  : "hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-obsidian-800 dark:hover:text-slate-200",
+                                  ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950"
+                                  : "hover:bg-neutral-200/60 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-200",
                               )}
                             >
                               {speaking ? (
@@ -1160,9 +1170,9 @@ export default function FarmerChatPage({
                 })}
 
                 {sending && (
-                  <div className="flex items-end gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-indigo-600 dark:border-slate-700 dark:bg-obsidian-900 dark:text-indigo-300">
-                      <Bot className="h-4 w-4" />
+                  <div className="flex items-start gap-2.5">
+                    <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-neutral-200/90 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+                      <Bot className="h-3.5 w-3.5" />
                     </span>
                     <AiThinkingSkeleton
                       label={isKhmer ? "កំពុងវិភាគចម្លើយ..." : "AGRI AI is thinking..."}
@@ -1174,46 +1184,46 @@ export default function FarmerChatPage({
             )}
           </div>
 
-          {/* Grounded Centered Composer */}
+          {/* Grounded Editorial Composer */}
           <form
             onSubmit={handleSend}
-            className="shrink-0 border-t border-slate-200/75 bg-white/95 px-3 py-3 dark:border-slate-800/80 dark:bg-obsidian-900/95 sm:px-5"
+            className="shrink-0 border-t border-neutral-200/80 bg-white px-3.5 py-3 dark:border-neutral-800 dark:bg-neutral-900/90 sm:px-5"
           >
             <div className="mx-auto max-w-3xl">
               {previewUrl && (
-                <div className="mb-2.5 inline-flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 pr-2.5 text-xs dark:border-slate-800 dark:bg-obsidian-950">
+                <div className="mb-2.5 inline-flex items-center gap-2.5 rounded-xl border border-neutral-200/90 bg-neutral-50 p-1.5 pr-2.5 text-xs dark:border-neutral-800 dark:bg-neutral-950">
                   <img
                     src={previewUrl}
                     alt="Attachment preview"
-                    className="h-11 w-11 rounded-xl object-cover"
+                    className="h-10 w-10 rounded-lg object-cover"
                   />
                   <div className="min-w-0">
-                    <p className="max-w-[42vw] truncate font-semibold text-slate-700 dark:text-slate-200 sm:max-w-[180px]">
+                    <p className="max-w-[42vw] truncate font-medium text-neutral-800 dark:text-neutral-200 sm:max-w-[180px]">
                       {file?.name}
                     </p>
                     {file && (
-                      <p className="text-[10px] text-slate-400">{formatFileSize(file.size)}</p>
+                      <p className="font-mono text-[10px] text-neutral-400">{formatFileSize(file.size)}</p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => clearPendingAttachment(true)}
                     aria-label="Remove attachment"
-                    className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-rose-500 dark:hover:bg-obsidian-800"
+                    className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-200/70 hover:text-rose-600 dark:hover:bg-neutral-800"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}
 
-              <div className="flex items-end gap-2 rounded-2xl border border-slate-200/90 bg-slate-50/75 p-1.5 shadow-sm transition-all focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/10 dark:border-slate-800 dark:bg-obsidian-950 dark:focus-within:border-indigo-400">
+              <div className="flex items-end gap-2 rounded-xl border border-neutral-200/90 bg-neutral-50/75 p-1.5 transition-colors focus-within:border-neutral-400 focus-within:bg-white focus-within:shadow-[0_1px_4px_rgba(0,0,0,0.05)] dark:border-neutral-800 dark:bg-neutral-950/70 dark:focus-within:border-neutral-600 dark:focus-within:bg-neutral-950">
                 <button
                   type="button"
                   disabled={sending}
                   onClick={() => fileRef.current?.click()}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:bg-obsidian-800 dark:hover:text-slate-100"
-                  title={isKhmer ? "ភ្ជាប់រូបភាពដំណាំ" : "Attach crop photo"}
-                  aria-label={isKhmer ? "ភ្ជាប់រូបភាពដំណាំ" : "Attach crop photo"}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-200/70 hover:text-neutral-900 disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+                  title={isKhmer ? "ភ្ជាប់រូបភាពចម្ការ" : "Attach field photo"}
+                  aria-label={isKhmer ? "ភ្ជាប់រូបភាពចម្ការ" : "Attach field photo"}
                 >
                   <ImagePlus className="h-4 w-4" />
                 </button>
@@ -1268,34 +1278,34 @@ export default function FarmerChatPage({
                       ? "សួរអំពីដំណាំ រោគសញ្ញា ឬវិធីព្យាបាល..."
                       : "Ask about crops, symptoms, or treatments...")
                   }
-                  className="max-h-[120px] min-h-[36px] flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm leading-5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0 dark:text-slate-100 dark:placeholder:text-slate-500"
+                  className="max-h-[120px] min-h-[32px] flex-1 resize-none border-0 bg-transparent px-1.5 py-1.5 text-sm leading-5 text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0 dark:text-neutral-100 dark:placeholder:text-neutral-500"
                 />
 
                 <button
                   type="submit"
                   disabled={sending || (!input.trim() && !file)}
                   aria-label={isKhmer ? "ផ្ញើសារ" : "Send message"}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-35 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
                 >
                   {sending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Send className="h-4 w-4" />
+                    <ArrowUp className="h-4 w-4" strokeWidth={2.25} />
                   )}
                 </button>
               </div>
 
-              <div className="mt-1.5 flex items-center justify-between px-1 text-[10.5px] text-slate-400">
+              <div className="mt-1.5 flex items-center justify-between px-1 text-[10.5px] text-neutral-400">
                 <span className="hidden sm:inline">
                   {isKhmer
                     ? "Enter ផ្ញើ · Shift+Enter ចុះបន្ទាត់"
                     : "Enter to send · Shift+Enter for new line"}
                 </span>
                 <span className="sm:hidden">
-                  {isKhmer ? "ប៉ះរូបភាព ដើម្បីភ្ជាប់ស្លឹក" : "Attach leaf photo for analysis"}
+                  {isKhmer ? "ប៉ះរូបភាព ដើម្បីភ្ជាប់រូបចម្ការ" : "Attach a field photo for context"}
                 </span>
                 {!isUnlimited && (
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="font-mono font-medium tabular-nums text-neutral-500 dark:text-neutral-400">
                     {credits} {isKhmer ? "ក្រេឌីតនៅសល់" : "credits left"}
                   </span>
                 )}
@@ -1313,12 +1323,12 @@ export default function FarmerChatPage({
             role="dialog"
             aria-modal="true"
             aria-label={isKhmer ? "ប្រវត្តិសន្ទនា" : "Conversations"}
-            className="fixed inset-0 z-[80] flex bg-slate-950/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[80] flex bg-neutral-950/55 backdrop-blur-sm lg:hidden"
             onClick={(e) => {
               if (e.target === e.currentTarget) setMobileDrawerOpen(false);
             }}
           >
-            <div className="h-full w-[86vw] max-w-[320px] border-r border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl dark:border-slate-800 dark:bg-obsidian-900">
+            <div className="h-full w-[86vw] max-w-[320px] border-r border-neutral-200/90 bg-neutral-50 pb-[env(safe-area-inset-bottom)] shadow-2xl dark:border-neutral-800 dark:bg-neutral-950">
               {renderSidebarContent(() => setMobileDrawerOpen(false))}
             </div>
           </div>,
