@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from flask import current_app, get_flashed_messages, render_template, request, url_for
+from flask import get_flashed_messages, render_template, request, url_for
 from flask_login import current_user
 from flask_wtf.csrf import generate_csrf
 
@@ -2774,27 +2774,12 @@ def build_user_profile_bootstrap(*, rep_label: str | None = None, member_card_ur
 
 
 def build_user_settings_bootstrap(*, activities: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    from app.services.gemini_tts_service import GEMINI_TTS_MODEL, mask_api_key
-
     scope = _user_scope()
     ui = {
         "pageTitle": _copy("Workspace Preferences", "ការកំណត់គណនី"),
         "pageSubtitle": _copy("Personalize appearance, language, and account security settings.", "កំណត់រចនាប័ទ្ម ភាសា និងការការពារគណនីរបស់អ្នក។"),
         "navigation": {"sections": _user_navigation_sections()},
     }
-    google_sub = getattr(current_user, "google_sub", None) if (current_user and current_user.is_authenticated) else None
-    google_connected = bool(google_sub and not str(google_sub).startswith("tg_"))
-    stored_key = getattr(current_user, "ai_api_key", None) if (current_user and current_user.is_authenticated) else None
-    masked_key = mask_api_key(stored_key)
-
-    try:
-        google_oauth_configured = bool(
-            current_app.config.get("GOOGLE_CLIENT_ID")
-            and current_app.config.get("GOOGLE_CLIENT_SECRET")
-        )
-    except RuntimeError:
-        google_oauth_configured = False
-
     data = {
         "submitUrl": _safe_url("user.settings", "/users/settings"),
         "loginActivityUrl": _safe_url("user.login_activity", "/users/login-activity"),
@@ -2802,14 +2787,6 @@ def build_user_settings_bootstrap(*, activities: list[dict[str, Any]] | None = N
         "theme": getattr(current_user, "theme", "system") if current_user and current_user.is_authenticated else "system",
         "twoFactorEnabled": bool(getattr(current_user, "two_factor_enabled", False)),
         "recentActivities": activities or [],
-        "googleConnected": google_connected,
-        "googleEmail": _text(getattr(current_user, "email", "")) if google_connected else None,
-        "googleOAuthConfigured": google_oauth_configured,
-        "googleConnectUrl": _safe_url("auth.google_login", "/auth/google?link=1", link="1"),
-        "googleDisconnectUrl": _safe_url("auth.google_disconnect", "/auth/google/disconnect"),
-        "geminiTtsConfigured": bool(masked_key),
-        "geminiTtsKeyMasked": masked_key,
-        "geminiTtsModel": GEMINI_TTS_MODEL,
     }
     return _base_bootstrap("user-settings", scope, ui, data)
 

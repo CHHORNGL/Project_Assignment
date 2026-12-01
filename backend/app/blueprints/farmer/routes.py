@@ -1966,32 +1966,13 @@ def _cache_and_serve_tts(cache_key: str, audio_bytes: bytes, mimetype: str) -> R
 
 @farmer_bp.route("/api/tts")
 def api_tts():
-    """Provides natural-sounding Khmer/English narration via personal Gemini 3.8 Flash TTS or standard TTS."""
+    """Provides Khmer/English audio narration via configured Khmer TTS or standard TTS."""
     raw_text = request.args.get("text", "").strip()
     text = _clean_tts_text(raw_text)
     if not text:
         return ("No text provided", 400)
 
     lang = _resolve_tts_lang(text, request.args.get("lang", "km"))
-
-    personal_gemini_key = None
-    if current_user and current_user.is_authenticated:
-        from app.services.gemini_tts_service import decrypt_user_api_key, synthesize_gemini_tts
-
-        personal_gemini_key = decrypt_user_api_key(getattr(current_user, "ai_api_key", None))
-        if personal_gemini_key:
-            key_fp = hashlib.sha256(personal_gemini_key.encode("utf-8")).hexdigest()[:12]
-            gemini_cache_key = hashlib.md5(f"gemini:{key_fp}:{lang}:{text}".encode()).hexdigest()
-            with _TTS_CACHE_LOCK:
-                cached = _TTS_CACHE.get(gemini_cache_key)
-            if cached is not None:
-                if isinstance(cached, tuple):
-                    return _audio_range_response(cached[0], cached[1])
-                return _audio_range_response(cached, "audio/wav")
-
-            gemini_audio = synthesize_gemini_tts(text, api_key=personal_gemini_key, lang=lang)
-            if gemini_audio:
-                return _cache_and_serve_tts(gemini_cache_key, gemini_audio[0], gemini_audio[1])
 
     cache_key = hashlib.md5(f"{lang}:{text}".encode()).hexdigest()
     with _TTS_CACHE_LOCK:
