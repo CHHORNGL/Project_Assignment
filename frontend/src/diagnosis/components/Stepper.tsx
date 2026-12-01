@@ -33,27 +33,28 @@ export default function Stepper({
 
   return (
     <div className="diag-panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/75 px-3.5 py-2.5 dark:border-slate-800/80 dark:bg-obsidian-950/60 sm:px-6 sm:py-3">
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          <span className="inline-flex items-center rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/80 bg-neutral-50/70 px-4 py-2.5 dark:border-neutral-800 dark:bg-neutral-950/40 sm:px-5">
+        <div className="flex items-center gap-2.5">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             {title}
           </span>
-          <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
+          <span aria-hidden="true" className="h-3.5 w-px bg-neutral-200 dark:bg-neutral-800" />
+          <span className="font-mono text-xs font-semibold tabular-nums text-neutral-950 dark:text-white">
             {stepProgressText}
           </span>
         </div>
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{hint}</span>
+        <span className="text-xs text-neutral-500 dark:text-neutral-400">{hint}</span>
       </div>
 
-      {/* Continuous progress bar */}
-      <div className="h-1 w-full bg-slate-100 dark:bg-obsidian-950">
+      {/* Crisp hairline progress bar */}
+      <div className="h-0.5 w-full bg-neutral-100 dark:bg-neutral-800">
         <div
-          className="h-full bg-gradient-to-r from-indigo-600 to-blue-500 transition-[width] duration-300 ease-out"
+          className="h-full bg-neutral-900 transition-[width] duration-300 ease-out dark:bg-white"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      <div className="p-2.5 sm:px-6 sm:py-4">
+      <div className="p-2.5 sm:px-5 sm:py-3.5">
         <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5 lg:grid-cols-4">
           {steps.map((step, index) => {
             const number = index + 1;
@@ -72,35 +73,35 @@ export default function Stepper({
                 }}
                 aria-current={current ? "step" : undefined}
                 className={[
-                  "flex min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all duration-150 disabled:cursor-default disabled:opacity-100 sm:gap-3 sm:px-3.5 sm:py-2.5",
+                  "flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors duration-150 disabled:cursor-default disabled:opacity-100 sm:px-3.5 sm:py-2.5",
                   current
-                    ? "border-indigo-500 bg-indigo-50/80 ring-1 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15"
+                    ? "border-neutral-900/20 bg-neutral-100/80 dark:border-neutral-700 dark:bg-neutral-800/80"
                     : complete
-                      ? "border-emerald-200 bg-emerald-50/50 hover:border-emerald-300 dark:border-emerald-900/40 dark:bg-emerald-950/20"
-                      : "border-slate-200/80 bg-white/70 opacity-75 dark:border-slate-800/80 dark:bg-obsidian-950/40",
+                      ? "border-neutral-200/80 bg-white hover:border-neutral-300 hover:bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:border-neutral-700"
+                      : "border-transparent bg-transparent opacity-65",
                 ].join(" ")}
               >
                 <span
                   className={[
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold transition-colors sm:h-8 sm:w-8 sm:text-xs",
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold transition-colors sm:h-7 sm:w-7",
                     complete
-                      ? "bg-emerald-600 text-white"
+                      ? "bg-emerald-600/12 text-emerald-700 ring-1 ring-emerald-600/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-500/30"
                       : current
-                        ? "bg-indigo-600 text-white shadow-xs"
-                        : "bg-slate-100 text-slate-500 dark:bg-obsidian-800 dark:text-slate-400",
+                        ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-950"
+                        : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400",
                   ].join(" ")}
                 >
-                  {complete ? <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" /> : number}
+                  {complete ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : number}
                 </span>
                 <div className="min-w-0">
                   <p
                     className={[
-                      "truncate text-[11.5px] font-bold sm:text-xs",
+                      "truncate text-xs",
                       current
-                        ? "text-indigo-700 dark:text-indigo-200"
+                        ? "font-semibold text-neutral-950 dark:text-white"
                         : complete
-                          ? "text-emerald-800 dark:text-emerald-300"
-                          : "text-slate-600 dark:text-slate-300",
+                          ? "font-medium text-neutral-800 dark:text-neutral-200"
+                          : "font-medium text-neutral-500 dark:text-neutral-400",
                     ].join(" ")}
                   >
                     {step.label}

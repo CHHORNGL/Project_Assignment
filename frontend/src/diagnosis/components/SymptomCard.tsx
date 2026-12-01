@@ -1,4 +1,4 @@
-import { Check, Plus } from "lucide-react";
+import { Check } from "lucide-react";
 
 export interface SymptomItem {
   id: string;
@@ -37,24 +37,20 @@ export default function SymptomCard({
       <div className="flex items-start gap-3">
         <div
           className={[
-            "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-xs transition-all duration-150",
+            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors duration-150",
             selected
-              ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
-              : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-obsidian-950/70",
+              ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950"
+              : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-950",
           ].join(" ")}
         >
-          {selected ? (
-            <Check className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          )}
+          {selected ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" /> : null}
         </div>
         <div className="min-w-0 flex-1">
           <p
             className={
               selected
-                ? "text-sm font-bold text-slate-900 dark:text-white"
-                : "text-sm font-semibold text-slate-700 dark:text-slate-200"
+                ? "text-[13px] font-semibold text-neutral-950 dark:text-white"
+                : "text-[13px] font-medium text-neutral-800 dark:text-neutral-200"
             }
           >
             {name}
@@ -62,8 +58,8 @@ export default function SymptomCard({
           <p
             className={
               selected
-                ? "mt-1 text-xs leading-relaxed text-indigo-700 dark:text-indigo-300"
-                : "mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400"
+                ? "mt-0.5 text-[11px] leading-relaxed text-emerald-700 dark:text-emerald-400"
+                : "mt-0.5 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400"
             }
           >
             {selected ? selectedText : unselectedText}
