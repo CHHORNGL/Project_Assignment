@@ -2,14 +2,14 @@ import React from "react";
 import {
   Activity,
   ArrowRight,
-  Bot,
+  BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   ClipboardList,
   Crown,
   MessageSquare,
   Newspaper,
-  Sparkles,
   Sprout,
   Stethoscope,
 } from "lucide-react";
@@ -60,18 +60,34 @@ interface FarmerDashboardData {
   };
 }
 
-function statusPillClass(status?: string): string {
+function statusBadgeMeta(status?: string): { dot: string; badge: string } {
   const s = String(status || "").toUpperCase();
   if (s === "APPROVED") {
-    return "border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300";
+    return {
+      dot: "bg-emerald-500",
+      badge:
+        "border-emerald-200/80 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300",
+    };
   }
   if (s === "REJECTED") {
-    return "border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300";
+    return {
+      dot: "bg-rose-500",
+      badge:
+        "border-rose-200/80 bg-rose-50/70 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300",
+    };
   }
   if (s === "PENDING") {
-    return "border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+    return {
+      dot: "bg-amber-500",
+      badge:
+        "border-amber-200/80 bg-amber-50/70 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300",
+    };
   }
-  return "border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300";
+  return {
+    dot: "bg-neutral-400",
+    badge:
+      "border-neutral-200 bg-neutral-100/80 text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+  };
 }
 
 function normalizePct(val: number): number {
@@ -82,6 +98,14 @@ function normalizePct(val: number): number {
 function formatDateLabel(raw?: string | null): string {
   if (!raw) return "";
   return raw.slice(0, 16).replace("T", " ");
+}
+
+function getGreeting(isKhmer: boolean): string {
+  if (isKhmer) return "សួស្តី";
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function FarmerDashboardPage({
@@ -112,46 +136,50 @@ export default function FarmerDashboardPage({
     .split(/\s+/)[0];
 
   const primaryAction = entryCards[0] || {
-    title: isKhmer ? "ចាប់ផ្តើមវិនិច្ឆ័យ" : "Guided Diagnosis",
+    title: isKhmer ? "ចាប់ផ្តើមវិនិច្ឆ័យ" : "Start Diagnosis",
     href: "/farmer/diagnose/rule-based",
   };
 
   const avgConfPct = normalizePct(d.averageConfidence || 0);
+  const todayLabel = new Date().toLocaleDateString(isKhmer ? "km-KH" : "en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
 
   const stats = [
     {
       label: metrics.diagnoses || (isKhmer ? "វិនិច្ឆ័យសរុប" : "Total Diagnoses"),
-      meta: metrics.diagnosesMeta || (isKhmer ? "កំណត់ត្រាកសិដ្ឋាន" : "Recorded field scans"),
+      meta: isKhmer ? "កំណត់ត្រាវិនិច្ឆ័យ" : "Saved field reports",
       value: d.totalDiagnoses,
       href: d.historyUrl,
       icon: Activity,
-      color: "text-indigo-600 bg-indigo-500/10 ring-1 ring-indigo-500/20 dark:text-indigo-300",
     },
     {
       label: metrics.crops || (isKhmer ? "ដំណាំគាំទ្រ" : "Tracked Crops"),
-      meta: metrics.cropsMeta || (isKhmer ? "ដំណាំត្រៀមវិនិច្ឆ័យ" : "Ready in catalog"),
+      meta: isKhmer ? "ដំណាំក្នុងប្រព័ន្ធ" : "Available in catalog",
       value: d.crops.length,
       href: primaryAction.href,
       icon: Sprout,
-      color: "text-emerald-600 bg-emerald-500/10 ring-1 ring-emerald-500/20 dark:text-emerald-300",
     },
     {
-      label: metrics.questions || (isKhmer ? "សំណួរ AI" : "AI Questions"),
-      meta: metrics.questionsMeta || (isKhmer ? "សន្ទនាជាមួយអ្នកជំនាញ" : "Recent copilot threads"),
+      label: metrics.questions || (isKhmer ? "សំណួរកសិកម្ម" : "Expert Chats"),
+      meta: isKhmer ? "ការសន្ទនាកសិកម្មថ្មីៗ" : "Recent agronomy threads",
       value: d.aiQuestions.length,
       href: "/farmer/chat",
-      icon: Bot,
-      color: "text-sky-600 bg-sky-500/10 ring-1 ring-sky-500/20 dark:text-sky-300",
+      icon: MessageSquare,
     },
     {
-      label: metrics.confidence || (isKhmer ? "ភាពជឿជាក់មធ្យម" : "Avg Confidence"),
-      meta: metrics.confidenceMeta || (isKhmer ? "សញ្ញាភាពត្រឹមត្រូវ" : "Engine signal strength"),
+      label: metrics.confidence || (isKhmer ? "ភាពជឿជាក់មធ្យម" : "Avg. Confidence"),
+      meta: isKhmer ? "ផ្អែកលើកំណត់ត្រាបច្ចុប្បន្ន" : "Across recorded diagnoses",
       value: `${avgConfPct}%`,
       progress: avgConfPct,
       icon: CheckCircle2,
-      color: "text-amber-600 bg-amber-500/10 ring-1 ring-amber-500/20 dark:text-amber-300",
     },
   ];
+
+  const surfaceClass =
+    "rounded-2xl border border-neutral-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-neutral-800 dark:bg-neutral-900/75 dark:shadow-none";
 
   return (
     <WorkspaceShell
@@ -164,18 +192,18 @@ export default function FarmerDashboardPage({
           <a
             href={d.upgradeUrl}
             aria-label={`${d.aiCredits} ${isKhmer ? "ក្រេឌីត AI · ដំឡើង Pro" : "AI Credits · Upgrade"}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/12 px-2.5 text-xs font-bold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300 sm:px-3"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-800 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 sm:px-3"
           >
-            <Crown className="h-3.5 w-3.5 shrink-0" />
-            <span>{d.aiCredits}</span>
-            <span className="hidden sm:inline">
-              {isKhmer ? "ក្រេឌីត AI · ដំឡើង Pro" : "AI Credits · Upgrade"}
+            <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span className="font-mono font-semibold tabular-nums">{d.aiCredits}</span>
+            <span className="hidden text-neutral-500 dark:text-neutral-400 sm:inline">
+              {isKhmer ? "ក្រេឌីត · ដំឡើង Pro" : "credits · Upgrade"}
             </span>
           </a>
         ) : (
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200/80 bg-emerald-50/80 px-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
             <Crown className="h-3.5 w-3.5" />
-            <span>{isKhmer ? "គណនី Pro សកម្ម" : "Pro Active"}</span>
+            <span>{isKhmer ? "Pro សកម្ម" : "Pro Plan"}</span>
           </span>
         )
       }
@@ -188,115 +216,78 @@ export default function FarmerDashboardPage({
           badgeLabel={isKhmer ? "ព័ត៌មានថ្មី" : "Update"}
         />
 
-        {/* Executive Welcome Hero + Action Launchpad */}
-        <section className="grid gap-5 lg:grid-cols-12">
-          <div className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-700 p-5 text-white shadow-xl shadow-indigo-500/20 sm:p-6 lg:col-span-5">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-2xl"
-            />
-            <div className="relative space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-indigo-50 backdrop-blur-sm">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{isKhmer ? "មជ្ឈមណ្ឌលកសិកម្មឆ្លាតវៃ" : "Smart Farm Command"}</span>
-              </div>
-              <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-[1.65rem]">
-                {isKhmer ? `សួស្តី, ${firstName}!` : `Welcome back, ${firstName}`}
-              </h2>
-              <p className="max-w-md text-xs leading-relaxed text-indigo-100/95 sm:text-[13px]">
-                {isKhmer
-                  ? "ពិនិត្យរោគសញ្ញាដំណាំ តាមដានអាកាសធាតុ ពិនិត្យប្រវត្តិវិនិច្ឆ័យ និងពិគ្រោះជាមួយជំនួយការ AI ភ្លាមៗ។"
-                  : "Evaluate crop symptoms, monitor local weather advisories, track history, and consult AGRI AI in seconds."}
-              </p>
-            </div>
-
-            <div className="relative mt-6 flex flex-wrap items-center gap-2.5">
-              <a
-                href={primaryAction.href}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-white px-4 text-xs font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50 sm:flex-initial"
-              >
-                <Stethoscope className="h-4 w-4 shrink-0" />
-                <span className="truncate">{primaryAction.title}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </a>
-              <a
-                href="/farmer/chat"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
-              >
-                <MessageSquare className="h-3.5 w-3.5 shrink-0" />
-                <span>{isKhmer ? "សួរ AI" : "Ask AI"}</span>
-              </a>
-            </div>
+        {/* Editorial Workspace Header (No gradient hero box) */}
+        <section className="flex flex-col justify-between gap-4 border-b border-neutral-200/80 pb-5 dark:border-neutral-800/80 sm:flex-row sm:items-end">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+              {todayLabel}
+            </p>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white sm:text-[1.75rem]">
+              {getGreeting(isKhmer)}, {firstName}
+            </h2>
+            <p className="max-w-xl text-sm text-neutral-500 dark:text-neutral-400">
+              {isKhmer
+                ? "តាមដានសុខភាពដំណាំ ប្រវត្តិវិនិច្ឆ័យ ព័ត៌មានអាកាសធាតុ និងការប្រឹក្សាកសិកម្មរបស់អ្នក។"
+                : "Monitor crop health records, field weather conditions, and agronomy consultations."}
+            </p>
           </div>
 
-          <div className="grid min-w-0 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:col-span-7">
-            {entryCards.map((card, i) => {
-              const Icon = i === 0 ? Stethoscope : i === 1 ? ClipboardList : MessageSquare;
-              const badgeTone =
-                i === 0
-                  ? "bg-indigo-500/12 text-indigo-600 ring-1 ring-indigo-500/20 dark:text-indigo-300"
-                  : i === 1
-                    ? "bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-300"
-                    : "bg-sky-500/12 text-sky-600 ring-1 ring-sky-500/20 dark:text-sky-300";
-              return (
-                <a
-                  key={card.href}
-                  href={card.href}
-                  className="ai-surface ai-card-hover group flex min-w-0 flex-col justify-between p-4 sm:p-5"
-                >
-                  <div>
-                    <div className={cn("mb-3 flex h-10 w-10 items-center justify-center rounded-2xl sm:mb-3.5 sm:h-11 sm:w-11", badgeTone)}>
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="font-display text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-300">
-                      {card.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                      {card.description}
-                    </p>
-                  </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                    <span>{isKhmer ? "ចាប់ផ្តើម" : "Open tool"}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </a>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={primaryAction.href}
+              className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 sm:flex-initial"
+            >
+              <Stethoscope className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{primaryAction.title}</span>
+            </a>
+            <a
+              href="/farmer/chat"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3.5 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              <MessageSquare className="h-3.5 w-3.5 shrink-0 text-neutral-500 dark:text-neutral-400" />
+              <span>{isKhmer ? "សួរអ្នកជំនាញ AI" : "Ask Agricultural Expert"}</span>
+            </a>
           </div>
         </section>
 
-        {/* KPI Grid */}
+        {/* Clean 4-Metric KPI Strip */}
         <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {stats.map((st) => {
             const Icon = st.icon;
             const inner = (
-              <div className="ai-surface ai-card-hover flex h-full min-w-0 flex-col justify-between p-3.5 sm:p-5">
-                <div className="flex items-start justify-between gap-2 sm:gap-3">
-                  <div className="min-w-0">
-                    <p className="line-clamp-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:text-[11px]">
-                      {st.label}
-                    </p>
-                    <p className="mt-1.5 font-display text-xl font-extrabold tabular-nums text-slate-900 dark:text-slate-50 sm:text-2xl">
-                      {st.value}
-                    </p>
-                    <p className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
-                      {st.meta}
-                    </p>
-                  </div>
-                  <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10", st.color)}>
-                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </div>
+              <div
+                className={cn(
+                  surfaceClass,
+                  "flex h-full min-w-0 flex-col justify-between p-3.5 sm:p-5 transition-colors",
+                  st.href && "hover:border-neutral-300 dark:hover:border-neutral-700",
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                    {st.label}
+                  </span>
+                  <Icon className="h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
                 </div>
+
+                <div className="mt-2.5">
+                  <p className="font-display text-2xl font-semibold tracking-tight tabular-nums text-neutral-950 dark:text-white">
+                    {st.value}
+                  </p>
+                  <p className="mt-1 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                    {st.meta}
+                  </p>
+                </div>
+
                 {typeof st.progress === "number" && (
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-obsidian-800">
+                  <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                     <div
                       className={cn(
                         "h-full rounded-full transition-all duration-500",
-                        st.progress >= 80
-                          ? "bg-emerald-500"
-                          : st.progress >= 50
+                        st.progress >= 75
+                          ? "bg-emerald-600 dark:bg-emerald-400"
+                          : st.progress >= 45
                             ? "bg-amber-500"
-                            : "bg-indigo-500",
+                            : "bg-neutral-400",
                       )}
                       style={{ width: `${st.progress}%` }}
                     />
@@ -310,245 +301,307 @@ export default function FarmerDashboardPage({
                 {inner}
               </a>
             ) : (
-              <div key={st.label} className="min-w-0">{inner}</div>
+              <div key={st.label} className="min-w-0">
+                {inner}
+              </div>
             );
           })}
         </section>
 
-        {/* Weather Intelligence */}
-        <WeatherIntelligenceCard
-          endpoint={d.weather.endpoint}
-          lang={d.weather.lang}
-          fallbackLat={d.weather.fallbackLat}
-          fallbackLon={d.weather.fallbackLon}
-          labels={bootstrap.ui.weather || {}}
-        />
+        {/* Compact Quick Workflows Strip */}
+        {entryCards.length > 0 && (
+          <section className="grid gap-3 sm:grid-cols-3">
+            {entryCards.map((card, i) => {
+              const Icon = i === 0 ? Stethoscope : i === 1 ? ClipboardList : MessageSquare;
+              return (
+                <a
+                  key={card.href}
+                  href={card.href}
+                  className={cn(
+                    surfaceClass,
+                    "group flex min-w-0 items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:border-neutral-300 hover:bg-neutral-50/70 dark:hover:border-neutral-700 dark:hover:bg-neutral-900",
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200/80 bg-neutral-50 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-200">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                        {card.title}
+                      </h3>
+                      <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+                        {card.description}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:text-neutral-700 dark:group-hover:text-neutral-200" />
+                </a>
+              );
+            })}
+          </section>
+        )}
 
-        {/* Recent Diagnoses & AI Questions */}
-        <section className="grid gap-6 lg:grid-cols-3">
-          <div className="ai-surface min-w-0 overflow-hidden lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/75 px-4 py-3.5 dark:border-slate-800/80 sm:px-5 sm:py-4">
-              <div>
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                  {sections.diagnosisHistory || "Recent Diagnoses"}
-                </h2>
-                {sections.diagnosisHistorySubtitle && (
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    {sections.diagnosisHistorySubtitle}
-                  </p>
-                )}
-              </div>
-              <a
-                href={d.historyUrl}
-                className="ai-btn-secondary h-8 gap-1 px-3 text-xs"
-              >
-                <span>{isKhmer ? "មើលទាំងអស់" : "View all"}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-
-            {d.diagnoses.length === 0 ? (
-              <div className="p-8 text-center">
-                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
-                  <Stethoscope className="h-5 w-5" />
+        {/* Main Operational Workspace: Primary Records + Weather (Left 8) & Consultations + Crops (Right 4) */}
+        <section className="grid items-start gap-6 lg:grid-cols-12">
+          {/* Left Primary Column */}
+          <div className="min-w-0 space-y-6 lg:col-span-8">
+            {/* Recent Diagnoses Table */}
+            <div className={cn(surfaceClass, "min-w-0 overflow-hidden")}>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/80 px-4 py-3.5 dark:border-neutral-800 sm:px-5">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-sm font-semibold text-neutral-950 dark:text-white sm:text-[15px]">
+                      {sections.diagnosisHistory || "Recent Diagnoses"}
+                    </h2>
+                    {d.diagnoses.length > 0 && (
+                      <span className="rounded-md bg-neutral-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                        {d.diagnoses.length}
+                      </span>
+                    )}
+                  </div>
+                  {sections.diagnosisHistorySubtitle && (
+                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                      {sections.diagnosisHistorySubtitle}
+                    </p>
+                  )}
                 </div>
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                  {table.emptyTitle || (isKhmer ? "មិនទាន់មានប្រវត្តិវិនិច្ឆ័យ" : "No diagnosis history")}
-                </p>
-                <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-                  {table.emptyText || "Start your first guided diagnosis to see field results here."}
-                </p>
-                <a href={primaryAction.href} className="ai-btn-primary mt-4 h-9 gap-1.5 px-4 text-xs">
-                  <Stethoscope className="h-3.5 w-3.5" />
-                  <span>{isKhmer ? "ចាប់ផ្តើមវិនិច្ឆ័យដំបូង" : "Start diagnosis"}</span>
+                <a
+                  href={d.historyUrl}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                >
+                  <span>{isKhmer ? "មើលទាំងអស់" : "View all"}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
-            ) : (
-              <>
-                {/* Mobile Card List */}
-                <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70 sm:hidden">
-                  {d.diagnoses.map((row) => {
-                    const pct = normalizePct(row.confidence || 0);
-                    return (
-                      <div key={row.id} className="space-y-2.5 p-4 text-xs">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <span className="inline-flex items-center rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300">
-                              {row.cropName}
-                            </span>
-                            <p className="mt-1.5 break-words font-display text-sm font-bold text-slate-900 dark:text-slate-100">
-                              {row.diseaseName}
-                            </p>
-                            {row.createdAt && (
-                              <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[10.5px] text-slate-400">
-                                <Calendar className="h-3 w-3" />
-                                {formatDateLabel(row.createdAt)}
-                              </p>
-                            )}
-                          </div>
-                          <span
-                            className={cn(
-                              "shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                              statusPillClass(row.status),
-                            )}
-                          >
-                            {row.statusLabel}
-                          </span>
-                        </div>
 
-                        <div className="flex items-center justify-between gap-3 pt-1">
-                          <div className="flex min-w-0 flex-1 items-center gap-2">
-                            <div className="h-1.5 max-w-[110px] flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-obsidian-800">
-                              <div
-                                className={cn(
-                                  "h-full rounded-full",
-                                  pct >= 80
-                                    ? "bg-emerald-500"
-                                    : pct >= 50
-                                      ? "bg-amber-500"
-                                      : "bg-indigo-500",
-                                )}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <span className="font-mono font-bold tabular-nums text-slate-700 dark:text-slate-200">
-                              {pct}%
-                            </span>
-                          </div>
-                          <a href={row.resultUrl} className="ai-btn-secondary h-8 gap-1 px-3 text-xs">
-                            <span>{table.viewResult || (isKhmer ? "បើក" : "View")}</span>
-                            <ArrowRight className="h-3 w-3" />
-                          </a>
-                        </div>
-                      </div>
-                    );
-                  })}
+              {d.diagnoses.length === 0 ? (
+                <div className="px-6 py-12 text-center">
+                  <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-500 dark:border-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-400">
+                    <Stethoscope className="h-4 w-4" />
+                  </div>
+                  <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                    {table.emptyTitle || (isKhmer ? "មិនទាន់មានប្រវត្តិវិនិច្ឆ័យ" : "No diagnosis records yet")}
+                  </p>
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-neutral-500 dark:text-neutral-400">
+                    {table.emptyText ||
+                      "Start a guided symptom diagnosis to log crop issues and treatment recommendations here."}
+                  </p>
+                  <a
+                    href={primaryAction.href}
+                    className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-neutral-900 px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                  >
+                    <Stethoscope className="h-3.5 w-3.5" />
+                    <span>{isKhmer ? "ចាប់ផ្តើមវិនិច្ឆ័យដំបូង" : "Start diagnosis"}</span>
+                  </a>
                 </div>
-
-                {/* Desktop Table */}
-                <div className="hidden overflow-x-auto sm:block">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200/75 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-obsidian-950/60 dark:text-slate-400">
-                    <tr>
-                      <th className="px-5 py-3 font-bold">{table.crop || (isKhmer ? "ដំណាំ" : "Crop")}</th>
-                      <th className="px-4 py-3 font-bold">{isKhmer ? "លទ្ធផលវិនិច្ឆ័យ" : "Diagnosis"}</th>
-                      <th className="px-4 py-3 font-bold">{table.status || (isKhmer ? "ស្ថានភាព" : "Status")}</th>
-                      <th className="px-4 py-3 font-bold">{table.confidence || (isKhmer ? "ភាពជឿជាក់" : "Confidence")}</th>
-                      <th className="px-5 py-3 text-right font-bold">{table.open || (isKhmer ? "សកម្មភាព" : "Action")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/70">
+              ) : (
+                <>
+                  {/* Mobile Card List */}
+                  <div className="divide-y divide-neutral-200/80 dark:divide-neutral-800 sm:hidden">
                     {d.diagnoses.map((row) => {
                       const pct = normalizePct(row.confidence || 0);
+                      const statusStyle = statusBadgeMeta(row.status);
                       return (
-                        <tr key={row.id} className="ai-table-row">
-                          <td className="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">
-                            {row.cropName}
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="font-semibold text-slate-800 dark:text-slate-100">
-                              {row.diseaseName}
+                        <div key={row.id} className="space-y-2.5 p-4 text-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="inline-flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-800/70 dark:text-neutral-300">
+                                {row.cropName}
+                              </span>
+                              <p className="mt-1.5 break-words text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                                {row.diseaseName}
+                              </p>
+                              {row.createdAt && (
+                                <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-neutral-400">
+                                  <Calendar className="h-3 w-3" />
+                                  {formatDateLabel(row.createdAt)}
+                                </p>
+                              )}
                             </div>
-                            {row.createdAt && (
-                              <div className="mt-0.5 inline-flex items-center gap-1 font-mono text-[10.5px] text-slate-400">
-                                <Calendar className="h-3 w-3" />
-                                {formatDateLabel(row.createdAt)}
-                              </div>
-                            )}
-                          </td>
-                          <td className="px-4 py-3.5">
                             <span
                               className={cn(
-                                "inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide",
-                                statusPillClass(row.status),
+                                "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10.5px] font-medium",
+                                statusStyle.badge,
                               )}
                             >
+                              <span className={cn("h-1.5 w-1.5 rounded-full", statusStyle.dot)} />
                               {row.statusLabel}
                             </span>
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-2">
-                              <div className="h-1.5 w-14 overflow-hidden rounded-full bg-slate-200 dark:bg-obsidian-800">
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 pt-1">
+                            <div className="flex min-w-0 flex-1 items-center gap-2">
+                              <div className="h-1.5 max-w-[110px] flex-1 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                                 <div
                                   className={cn(
                                     "h-full rounded-full",
                                     pct >= 80
-                                      ? "bg-emerald-500"
+                                      ? "bg-emerald-600 dark:bg-emerald-400"
                                       : pct >= 50
                                         ? "bg-amber-500"
-                                        : "bg-rose-500",
+                                        : "bg-neutral-400",
                                   )}
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              <span className="font-mono font-bold tabular-nums text-slate-700 dark:text-slate-200">
+                              <span className="font-mono text-xs font-semibold tabular-nums text-neutral-700 dark:text-neutral-200">
                                 {pct}%
                               </span>
                             </div>
-                          </td>
-                          <td className="px-5 py-3.5 text-right">
                             <a
                               href={row.resultUrl}
-                              className="ai-btn-secondary h-7 gap-1 px-2.5 text-[11px]"
+                              className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
                             >
                               <span>{table.viewResult || (isKhmer ? "បើក" : "View")}</span>
                               <ArrowRight className="h-3 w-3" />
                             </a>
-                          </td>
-                        </tr>
+                          </div>
+                        </div>
                       );
                     })}
-                  </tbody>
-                </table>
-                </div>
-              </>
-            )}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden overflow-x-auto sm:block">
+                    <table className="w-full text-left text-xs">
+                      <thead className="border-b border-neutral-200/80 bg-neutral-50/80 text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400">
+                        <tr>
+                          <th className="px-5 py-2.5 font-medium">{table.crop || (isKhmer ? "ដំណាំ" : "Crop")}</th>
+                          <th className="px-4 py-2.5 font-medium">{isKhmer ? "លទ្ធផលវិនិច្ឆ័យ" : "Diagnosis"}</th>
+                          <th className="px-4 py-2.5 font-medium">{table.status || (isKhmer ? "ស្ថានភាព" : "Status")}</th>
+                          <th className="px-4 py-2.5 font-medium">{table.confidence || (isKhmer ? "ភាពជឿជាក់" : "Confidence")}</th>
+                          <th className="px-5 py-2.5 text-right font-medium">{table.open || (isKhmer ? "សកម្មភាព" : "Action")}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-neutral-200/70 dark:divide-neutral-800/80">
+                        {d.diagnoses.map((row) => {
+                          const pct = normalizePct(row.confidence || 0);
+                          const statusStyle = statusBadgeMeta(row.status);
+                          return (
+                            <tr
+                              key={row.id}
+                              className="transition-colors hover:bg-neutral-50/75 dark:hover:bg-neutral-800/35"
+                            >
+                              <td className="px-5 py-3.5 font-medium text-neutral-900 dark:text-neutral-100">
+                                {row.cropName}
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <div className="font-medium text-neutral-900 dark:text-neutral-100">
+                                  {row.diseaseName}
+                                </div>
+                                {row.createdAt && (
+                                  <div className="mt-0.5 font-mono text-[11px] text-neutral-400">
+                                    {formatDateLabel(row.createdAt)}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <span
+                                  className={cn(
+                                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                                    statusStyle.badge,
+                                  )}
+                                >
+                                  <span className={cn("h-1.5 w-1.5 rounded-full", statusStyle.dot)} />
+                                  {row.statusLabel}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="h-1.5 w-14 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
+                                    <div
+                                      className={cn(
+                                        "h-full rounded-full",
+                                        pct >= 80
+                                          ? "bg-emerald-600 dark:bg-emerald-400"
+                                          : pct >= 50
+                                            ? "bg-amber-500"
+                                            : "bg-rose-500",
+                                      )}
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                  <span className="font-mono font-medium tabular-nums text-neutral-700 dark:text-neutral-200">
+                                    {pct}%
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-5 py-3.5 text-right">
+                                <a
+                                  href={row.resultUrl}
+                                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                                >
+                                  <span>{table.viewResult || (isKhmer ? "បើក" : "View")}</span>
+                                  <ChevronRight className="h-3.5 w-3.5" />
+                                </a>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Weather & Field Conditions */}
+            <WeatherIntelligenceCard
+              endpoint={d.weather.endpoint}
+              lang={d.weather.lang}
+              fallbackLat={d.weather.fallbackLat}
+              fallbackLon={d.weather.fallbackLon}
+              labels={bootstrap.ui.weather || {}}
+            />
           </div>
 
-          <div className="min-w-0 space-y-6">
-            <div className="ai-surface min-w-0 p-4 sm:p-5">
-              <div className="mb-3.5 flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                  {sections.aiQuestions || "Recent AI Questions"}
+          {/* Right Sidebar Column */}
+          <div className="min-w-0 space-y-6 lg:col-span-4">
+            {/* Recent Agronomy Questions */}
+            <div className={cn(surfaceClass, "min-w-0 overflow-hidden")}>
+              <div className="flex items-center justify-between gap-2 border-b border-neutral-200/80 px-4 py-3.5 dark:border-neutral-800 sm:px-5">
+                <h2 className="font-display text-sm font-semibold text-neutral-950 dark:text-white">
+                  {sections.aiQuestions || (isKhmer ? "សំណួរកសិកម្មថ្មីៗ" : "Recent Consultations")}
                 </h2>
                 <a
                   href="/farmer/chat"
-                  className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  className="text-xs font-medium text-neutral-600 transition hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
                 >
                   {isKhmer ? "សន្ទនាថ្មី" : "New chat"}
                 </a>
               </div>
 
               {d.aiQuestions.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200/80 p-4 text-center text-xs dark:border-slate-800">
-                  <p className="text-slate-500 dark:text-slate-400">
-                    {sections.noAiQuestions || "No AI questions yet."}
+                <div className="px-5 py-8 text-center text-xs">
+                  <p className="text-neutral-500 dark:text-neutral-400">
+                    {sections.noAiQuestions || (isKhmer ? "មិនទាន់មានសំណួរថ្មីៗទេ។" : "No agronomy questions yet.")}
                   </p>
-                  <a href="/farmer/chat" className="ai-btn-secondary mt-3 h-8 gap-1.5 px-3 text-xs">
-                    <Bot className="h-3.5 w-3.5" />
-                    <span>{isKhmer ? "សួរ AI ឥឡូវនេះ" : "Ask AGRI AI"}</span>
+                  <a
+                    href="/farmer/chat"
+                    className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-800 transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  >
+                    <MessageSquare className="h-3.5 w-3.5 text-neutral-500" />
+                    <span>{isKhmer ? "សួរអ្នកជំនាញ AI" : "Ask Agricultural Expert"}</span>
                   </a>
                 </div>
               ) : (
-                <ul className="space-y-2.5">
+                <ul className="divide-y divide-neutral-200/75 dark:divide-neutral-800">
                   {d.aiQuestions.map((q) => (
                     <li key={q.id}>
                       <a
                         href={q.chatUrl}
-                        className="group block rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 text-xs transition hover:border-indigo-500/45 hover:bg-white dark:border-slate-800 dark:bg-obsidian-950/40 dark:hover:bg-obsidian-850"
+                        className="group block px-4 py-3.5 text-xs transition-colors hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40 sm:px-5"
                       >
-                        <p className="line-clamp-2 font-medium leading-relaxed text-slate-800 dark:text-slate-100">
+                        <p className="line-clamp-2 font-medium leading-relaxed text-neutral-900 dark:text-neutral-100">
                           {q.message}
                         </p>
-                        <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-                          <span className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
-                            <Sparkles className="h-3 w-3" />
-                            <span className="truncate max-w-[140px]">
-                              {q.title || (isKhmer ? "បន្តការសន្ទនា" : "Continue thread")}
-                            </span>
+                        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                          <span className="truncate font-medium text-neutral-700 group-hover:text-neutral-950 dark:text-neutral-300 dark:group-hover:text-white">
+                            {q.title || (isKhmer ? "បន្តការសន្ទនា" : "Open conversation")}
                           </span>
                           {q.createdAt && (
-                            <span className="font-mono text-[10px] text-slate-400">
+                            <span className="shrink-0 font-mono text-[10.5px] text-neutral-400">
                               {formatDateLabel(q.createdAt)}
                             </span>
                           )}
@@ -560,41 +613,65 @@ export default function FarmerDashboardPage({
               )}
             </div>
 
-            <div className="ai-surface p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
-                  {sections.crops || "Quick Crop Launch"}
+            {/* Quick Crop Launch & Field Resources */}
+            <div className={cn(surfaceClass, "min-w-0 overflow-hidden")}>
+              <div className="flex items-center justify-between gap-2 border-b border-neutral-200/80 px-4 py-3.5 dark:border-neutral-800 sm:px-5">
+                <h2 className="font-display text-sm font-semibold text-neutral-950 dark:text-white">
+                  {sections.crops || (isKhmer ? "វិនិច្ឆ័យរហ័សតាមដំណាំ" : "Diagnose by Crop")}
                 </h2>
-                <div className="flex items-center gap-3 text-xs font-semibold">
-                  {d.newsUrl && (
-                    <a
-                      href={d.newsUrl}
-                      className="inline-flex items-center gap-1 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
-                    >
-                      <Newspaper className="h-3.5 w-3.5" />
-                      <span>{isKhmer ? "ព័ត៌មាន" : "News"}</span>
-                    </a>
-                  )}
-                </div>
+                <span className="font-mono text-[11px] text-neutral-400">
+                  {d.crops.length}
+                </span>
               </div>
-              {d.crops.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {sections.noCrops || "No crops available yet."}
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {d.crops.map((crop) => (
-                    <a
-                      key={crop.id}
-                      href={crop.diagnoseUrl}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50/40 hover:text-indigo-600 dark:border-slate-800 dark:bg-obsidian-950/60 dark:text-slate-200 dark:hover:border-indigo-500/60 dark:hover:text-indigo-300"
-                    >
-                      <Sprout className="h-3.5 w-3.5 text-emerald-500" />
-                      <span>{crop.name}</span>
-                    </a>
-                  ))}
-                </div>
-              )}
+
+              <div className="p-4 sm:p-5">
+                {d.crops.length === 0 ? (
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {sections.noCrops || "No crops available yet."}
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {d.crops.map((crop) => (
+                      <a
+                        key={crop.id}
+                        href={crop.diagnoseUrl}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50/70 px-3 py-1.5 text-xs font-medium text-neutral-800 transition hover:border-neutral-300 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-800/60 dark:text-neutral-200 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
+                      >
+                        <Sprout className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>{crop.name}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Quiet Utility Footer Links */}
+              <div className="grid grid-cols-2 divide-x divide-neutral-200/80 border-t border-neutral-200/80 text-xs dark:divide-neutral-800 dark:border-neutral-800">
+                <a
+                  href={d.diseasesUrl}
+                  className="flex items-center justify-center gap-1.5 py-3 font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800/40 dark:hover:text-white"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>{isKhmer ? "បញ្ជីជំងឺ" : "Disease Atlas"}</span>
+                </a>
+                {d.newsUrl ? (
+                  <a
+                    href={d.newsUrl}
+                    className="flex items-center justify-center gap-1.5 py-3 font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800/40 dark:hover:text-white"
+                  >
+                    <Newspaper className="h-3.5 w-3.5" />
+                    <span>{isKhmer ? "ព័ត៌មានកសិកម្ម" : "Agri News"}</span>
+                  </a>
+                ) : (
+                  <a
+                    href={d.historyUrl}
+                    className="flex items-center justify-center gap-1.5 py-3 font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-800/40 dark:hover:text-white"
+                  >
+                    <ClipboardList className="h-3.5 w-3.5" />
+                    <span>{isKhmer ? "ប្រវត្តិ" : "History"}</span>
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </section>
