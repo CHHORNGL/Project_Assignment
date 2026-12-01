@@ -366,29 +366,8 @@ def settings():
         two_factor_enabled = (request.form.get("two_factor_enabled") == "y")
         current_user.two_factor_enabled = two_factor_enabled
         
-        # Keep text-chat AI locked to the owner's trained agricultural model,
-        # while allowing a personal Gemini API key strictly for Listen (gemini-3.8-flash-tts).
+        # Keep text-chat AI locked to the owner's trained agricultural model.
         current_user.ai_model = "own-ai"
-
-        clear_gemini_key = request.form.get("clear_gemini_api_key") == "y"
-        submitted_gemini_key = (request.form.get("gemini_api_key") or "").strip()
-        if clear_gemini_key:
-            current_user.ai_api_key = None
-        elif submitted_gemini_key:
-            from app.services.gemini_tts_service import (
-                encrypt_user_api_key,
-                validate_gemini_api_key_format,
-            )
-
-            is_valid, err_msg = validate_gemini_api_key_format(submitted_gemini_key)
-            if not is_valid:
-                flash(err_msg or "Invalid Gemini API key.", "danger")
-                return redirect(url_for("user.settings"))
-            try:
-                current_user.ai_api_key = encrypt_user_api_key(submitted_gemini_key)
-            except ValueError as exc:
-                flash(str(exc), "danger")
-                return redirect(url_for("user.settings"))
 
         db.session.commit()
         session["theme"] = theme

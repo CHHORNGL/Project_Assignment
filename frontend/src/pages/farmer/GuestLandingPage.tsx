@@ -386,8 +386,8 @@ export default function GuestLandingPage({
       Icon: Volume2,
       title: isKhmer ? "បកប្រែ & សំឡេងពីរភាសា" : "Bilingual Voice Narration",
       desc: isKhmer
-        ? "គាំទ្រភាសាខ្មែរ និងអង់គ្លេសពេញលេញ រួមទាំងសំឡេង Gemini 3.8 Flash TTS។"
-        : "Full English and Khmer interface with optional Gemini 3.8 Flash TTS spoken readouts.",
+        ? "គាំទ្រភាសាខ្មែរ និងអង់គ្លេសពេញលេញ រួមទាំងសំឡេងអានលទ្ធផលវិនិច្ឆ័យ។"
+        : "Full English and Khmer interface with built-in spoken audio readouts.",
     },
     {
       Icon: CloudSun,
@@ -422,7 +422,7 @@ export default function GuestLandingPage({
     {
       q: isKhmer ? "តើអាចប្រើជាភាសាខ្មែរពេញលេញបានទេ?" : "Is full Khmer language & audio narration supported?",
       a: isKhmer
-        ? "បាទ/ចាស គ្រប់ទំព័រ ការវិនិច្ឆ័យ និងការអានសំឡេង គាំទ្រភាសាខ្មែរ និងអង់គ្លេស (រួមទាំង Gemini 3.8 Flash TTS)។"
+        ? "បាទ/ចាស គ្រប់ទំព័រ ការវិនិច្ឆ័យ និងការអានសំឡេង គាំទ្រភាសាខ្មែរ និងអង់គ្លេសពេញលេញ។"
         : "Yes. Every workflow, disease guide, live expert chat, and audio briefing supports instant English and Khmer switching.",
     },
     {
