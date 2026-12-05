@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Security Vulnerability Report
+    url: https://github.com/CHHORNGL/Project_Assignment/security/advisories/new
+    about: Privately report security vulnerabilities without exposing them publicly.
+  - name: 🌐 Live Production Platform
+    url: https://www.agricultureexp.com
+    about: Visit the hosted AgriSystem application.
+  - name: 📚 Architecture & Documentation
+    url: https://github.com/CHHORNGL/Project_Assignment/tree/main/docs
+    about: Read architecture, security, API, and cloud deployment guides.

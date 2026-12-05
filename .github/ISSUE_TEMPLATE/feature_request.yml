@@ -1,0 +1,59 @@
+name: Feature Request
+description: Suggest a new capability, workflow enhancement, or UI improvement.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make AgriSystem better for farmers, agronomy experts, or administrators? Share the context below!
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: Target Role / Component
+      description: Who or what benefits most from this feature?
+      options:
+        - Farmer Workspace
+        - Agronomy Expert Portal
+        - Admin Portal
+        - Flutter Mobile App
+        - Diagnosis Engine / Knowledge Base
+        - Bilingual AI Copilot & TTS
+        - Weather Intelligence
+        - Developer Experience / CI
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem or friction point does this solve?
+      placeholder: "Farmers/experts currently struggle with..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired behavior, UX flow, or API design (including English & Khmer considerations if user-facing).
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Optional workarounds or alternative designs you considered.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Mockups, screenshots, references, or links to related issues.
+    validations:
+      required: false

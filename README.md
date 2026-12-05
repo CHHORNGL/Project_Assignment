@@ -6,7 +6,12 @@
 
 Full-stack monorepo combining a **Flask** backend, **React + TypeScript** web workspace (with interactive Three.js 3D showcase and PWA mobile support), **Flutter** cross-platform client, and isolated **LoRA AI inference**. Built for farmers, agronomists, and administrators with complete **English** and **Khmer (ភាសាខ្មែរ)** support.
 
-[Live Production](https://www.agricultureexp.com) · [Architecture](docs/architecture.md) · [Quick Start](#getting-started) · [Deployment](#deployment) · [Documentation](#documentation)
+[Live Production](https://www.agricultureexp.com) · [Architecture](docs/architecture.md) · [Quick Start](#getting-started) · [Deployment](#deployment) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+
+[![CI Audit & Tests](https://github.com/CHHORNGL/Project_Assignment/actions/workflows/dependency-audit.yml/badge.svg)](https://github.com/CHHORNGL/Project_Assignment/actions/workflows/dependency-audit.yml)
+[![Live Site](https://img.shields.io/badge/Live-agricultureexp.com-111827?style=flat-square&logo=googlechrome&logoColor=white)](https://www.agricultureexp.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](LICENSE)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-0F172A?style=flat-square)](SECURITY.md)
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1-111827?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
@@ -23,9 +28,9 @@ Full-stack monorepo combining a **Flask** backend, **React + TypeScript** web wo
 
 ## Overview
 
-AgriSystem bridges expert agronomy rules, generative agricultural AI, localized weather forecasting, and direct specialist consultations inside a single multi-role platform:
+AgriSystem bridges rule-based agronomy diagnostics, generative agricultural AI, localized weather forecasting, and direct specialist consultations inside a single bilingual multi-role platform:
 
-- **Farmers** — Guided 4-step symptom diagnosis, bilingual AI crop assistant (text, image, and Khmer/English TTS audio), weather risk alerts, agricultural dispatches, live chat with experts/admins (voice, image, and GPS sharing), and Bakong KHQR / PayPal Pro subscriptions.
+- **Farmers** — Unified bilingual workspace featuring a 4-step guided symptom diagnosis wizard & classic form, searchable Disease Atlas, persisted Diagnosis History, interactive Diagnosis Result reports, **Agri AI Copilot** (with English/Khmer speech playback), weather risk advisories, live **Ask Agricultural Expert** chat (voice, image, and GPS sharing), account/device security controls, and **KHQRPay** / Bakong KHQR & PayPal Pro subscriptions.
 - **Agronomy Experts** — Review and verify farmer diagnoses, refine disease rules and symptom weights, reply to farmer consultations, and curate agricultural knowledge.
 - **Administrators** — Role and permission governance (RBAC), user and subscription administration, translation center, live support routing, seasonal theme automation, and security audit telemetry.
 
@@ -34,27 +39,28 @@ AgriSystem bridges expert agronomy rules, generative agricultural AI, localized 
 ## Key Capabilities
 
 ### 1. Rule-Based Crop Disease Diagnosis Engine
-- **4-Step Adaptive Wizard:** Built in React + Vite (`frontend/src/diagnosis/`) for low-friction mobile use, narrowing candidates across crops, symptom groups, and optional leaf images with live match previews.
+- **4-Step Adaptive Wizard & Classic Form:** Built in React + Vite (`frontend/src/diagnosis/`) for low-friction desktop and mobile use, narrowing candidates across crops, symptom groups, and optional field photos with live match previews.
 - **Weighted Diagnostic Scoring:** Ranks differential matches across *Fungal*, *Bacterial*, *Viral*, *Pest*, *Nutrient*, and *Environmental* categories:
 
   $$\text{Score} = (0.60 \times \text{Symptom Coverage}) + (0.20 \times \text{Precision}) + (0.20 \times \text{Expert Confidence}) - (0.45 \times \text{Contradiction Penalty})$$
 
-- **Seeded Agronomy Knowledge Base:** Ships with structured symptoms, causes, treatment protocols, and prevention steps for **Rice**, **Potato**, **Tomato**, **Cucumber**, **Chili Pepper**, **Banana**, **Corn**, and **Cassava**.
+- **Seeded Agronomy Knowledge Base & Disease Atlas:** Ships with structured symptoms, causes, treatment protocols, and prevention guidance for **Rice**, **Potato**, **Tomato**, **Cucumber**, **Chili Pepper**, **Banana**, **Corn**, and **Cassava**, paired with filterable diagnosis history and structured result views.
 
 ### 2. Bilingual AI Copilot & Speech Narration
-- **Isolated Model Boundary:** Web workers never load model weights directly; `Flask` communicates with the fine-tuned inference service strictly over HTTPS (`AI_PROVIDER=own-ai`, `HF_INFERENCE_URL`, `HF_TOKEN`).
-- **Context-Aware Tooling:** Grounds responses with database crop/disease knowledge and localized weather data before generating answers in English or Khmer.
-- **Bilingual Audio Playback:** Server-side `/farmer/api/tts` supports personal Gemini TTS keys (`gemini-3.8-flash-tts`) and automated English/Khmer speech synthesis with HTTP `206` byte-range streaming for Safari and mobile browsers.
+- **Isolated Model Boundary:** Web workers never load model weights directly; Flask communicates with the fine-tuned inference service strictly over HTTPS (`AI_PROVIDER=own-ai`, `HF_INFERENCE_URL`, `HF_TOKEN`).
+- **Grounded Responses:** Enriches **Agri AI Copilot** (`/assistant/ask`) answers with database crop/disease records and localized weather context in English or Khmer, kept cleanly separated from live **Ask Agricultural Expert** human consultations (`/farmer/chat`).
+- **Bilingual Audio Playback:** Server-side `/farmer/api/tts` supports optional external Khmer TTS API integration (`KHMER_TTS_API_URL`, `KHMER_TTS_API_KEY`) alongside automated English/Khmer fallback synthesis with HTTP `206` byte-range streaming for Safari and mobile browsers.
 
 ### 3. Weather Intelligence & Field Advisory
-- **Dual-Provider Resilience:** Queries **Open-Meteo** with **MET Norway** fallback and interactive map embeds.
+- **Dual-Provider Resilience:** Queries **Open-Meteo** with **MET Norway** fallback and interactive Windy radar embeds.
 - **Actionable Risk Evaluation:** Computes automated thresholds for storm wind (`> 45 km/h`), heavy rainfall/waterlogging (`> 35 mm`), heat stress (`> 38 °C`), and spray-drift safety windows (`< 25 km/h`).
 - **Multi-Tier Caching:** Stores 10-minute fresh forecasts and 6-hour stale fallbacks in Redis or thread-safe worker memory.
 
-### 4. Account Security, Device Sessions & Media UX
-- **Hardened Authentication:** Server-backed Redis sessions (`Flask-Session`), Google OAuth 2.0, WebAuthn biometric **Passkeys**, email OTP 2FA, PBKDF2/scrypt password hashing, and shared Redis rate-limit budgets (`Flask-Limiter`).
-- **Real Device & Location Tracking:** Parses hardware models (`Sec-CH-UA-Model` Client Hints + User-Agent classification) and resolves cached city/country geolocation instead of exposing raw IP addresses in user session security views.
+### 4. Account Security, Device Sessions & Pro Billing
+- **Hardened Authentication:** Server-backed Redis opaque sessions (`Flask-Session`), Google OAuth 2.0, WebAuthn biometric **Passkeys**, email OTP 2FA, `pbkdf2:sha256` / `scrypt` password hashing, and shared Redis rate-limit budgets (`Flask-Limiter`).
+- **Real Device & Location Tracking:** Parses hardware models (`Sec-CH-UA-Model` Client Hints + User-Agent classification) and resolves cached city/country geolocation instead of exposing raw IP addresses in session security views.
 - **Client-Side Avatar Cropper:** Built-in interactive HTML5 `<canvas>` cropper modal supporting touch/mouse pan, zoom, `90°` rotation, and `512×512` JPEG export before profile upload.
+- **KHQRPay & PayPal Subscriptions:** Integrates **KHQRPay** (`khqrpay.dev`) REST API checkout with idempotent requests and HMAC-verified webhooks (`khqrpay_service.py`), **Bakong KHQR** fallback (`bakong_service.py`), and **PayPal** billing.
 
 ---
 
@@ -72,12 +78,12 @@ flowchart TD
     end
 
     subgraph App["Flask Backend (Gunicorn gthread 2x6)"]
-        BP["Blueprints (Auth, Farmer, Expert, Admin, User, API)"]
+        BP["Blueprints (Auth, Farmer, Expert, Admin, User, Assistant, API)"]
         RE["Rule-Based Diagnosis Engine"]
         AG["AI Agent Orchestrator"]
         WI["Weather Intelligence Service"]
         SEC["Session Security, RBAC & Geo Resolver"]
-        BILL["Bakong KHQR & PayPal Billing"]
+        BILL["KHQRPay, Bakong KHQR & PayPal Billing"]
     end
 
     subgraph State["Persistence & Cache"]
@@ -90,7 +96,7 @@ flowchart TD
         HF["Fine-Tuned AI Space (Hugging Face)"]
         OM["Open-Meteo / MET Norway"]
         OAUTH["Google OAuth 2.0 & Brevo Email"]
-        NBC["Bakong NBC KHQR & PayPal API"]
+        PAY["KHQRPay API, Bakong KHQR & PayPal"]
     end
 
     WEB & MOB --> CF --> BP
@@ -99,7 +105,7 @@ flowchart TD
     BP <--> DISK
     AG <--> HF
     WI <--> OM
-    BILL <--> NBC
+    BILL <--> PAY
     BP <--> OAUTH
 ```
 
@@ -114,8 +120,8 @@ flowchart TD
 | **Web Frontend** | React 18 · TypeScript 7 · Vite 7 · Tailwind CSS 3 · Three.js (custom WebGL canvas) · Lucide Icons |
 | **Mobile Client** | Flutter (Dart SDK `^3.12`) · Provider · Cookie Session & Local Persistence |
 | **AI & Data Tooling** | Self-trained LoRA weights · `gradio-client` / FastAPI Inference · JSONL Dataset Exporter |
-| **Auth & Integrations** | Authlib (Google OAuth 2.0) · `webauthn` (Passkeys) · `bakong-khqr` · PayPal · Open-Meteo · `khmerdate` · Brevo |
-| **Quality & CI** | Python `unittest` · Node `node --test` · `tsc --noEmit` · `pip-audit` / `npm audit` · Lockfile Auditor · GitHub Actions |
+| **Auth & Integrations** | Authlib (Google OAuth 2.0) · `webauthn` (Passkeys) · KHQRPay REST API & Webhooks · `bakong-khqr` · PayPal · Open-Meteo · `khmerdate` · Brevo |
+| **Quality & CI** | Python `unittest` · Node `node --test` · `tsc --noEmit` · `pip check` / `npm audit` · Lockfile Auditor · Dependabot · GitHub Actions |
 
 ---
 
@@ -123,18 +129,24 @@ flowchart TD
 
 ```text
 Project_Assignment/
+├── .github/
+│   ├── ISSUE_TEMPLATE/          # Structured YAML bug report & feature request forms
+│   ├── agents/                  # Custom code review agent instructions
+│   ├── workflows/               # CI pipeline (pip check, lockfile parity, npm audit, build, unit tests)
+│   ├── PULL_REQUEST_TEMPLATE.md # Standardized PR summary, testing, and screenshot checklist
+│   └── dependabot.yml           # Weekly automated dependency updates (pip, npm, pub, docker, actions)
 ├── backend/                     # Flask application, Gunicorn config, migrations, seeds, and tests
 │   ├── app/
 │   │   ├── blueprints/          # Role & feature routes (admin, api, assistant, auth, expert, farmer, main, staff, user, weather)
 │   │   ├── models/              # SQLAlchemy ORM models
-│   │   ├── services/            # Rule engine, AI integration, weather, themes, IP geolocation, login activity, Bakong
+│   │   ├── services/            # Rule engine, AI integration, weather, themes, IP geo, login activity, KHQRPay/Bakong, TTS
 │   │   ├── templates/           # Jinja2 shells mounting compiled React bundles
 │   │   ├── utils/               # Security headers, rate limiting, CSRF/validation, audit logging, i18n, session security
 │   │   ├── __init__.py          # Application factory (create_app)
 │   │   └── config.py            # Environment configuration & Neon/Redis builders
 │   ├── migrations/              # Alembic database schema revisions
 │   ├── seeds/                   # Roles, permissions, sample accounts, and crop disease knowledge seeders
-│   ├── tests/                   # Python unittest suite (228 tests)
+│   ├── tests/                   # Python unittest suite (237 tests)
 │   ├── entrypoint.sh            # Container startup (wait-for-DB, migrations, seeds, upload seeding, Gunicorn)
 │   └── gunicorn.conf.py         # Gunicorn gthread worker tuning & server header masking
 ├── frontend/                    # React + TypeScript + Vite monorepo UI
@@ -148,10 +160,13 @@ Project_Assignment/
 ├── ai/                          # Curated datasets, LoRA fine-tuning scripts, HF Space app, inference server
 ├── docs/                        # Architecture, security policies, API specs, and cloud migration guides
 ├── scripts/                     # Dependency auditor, JSONL dataset exporter, DB/SMTP operational utilities
-├── .github/workflows/           # CI workflow (pip check, lockfile parity, npm audit, build, unit tests)
 ├── Dockerfile                   # Multi-stage build (Node 22 Vite builder -> Python 3.11 runtime)
 ├── docker-compose.yml           # Local full stack (PostgreSQL 15 + Redis 7 + Flask + optional Cloudflared)
-└── render.yaml                  # Render Infrastructure-as-Code Blueprint (Web + Key Value + 10 GB Disk)
+├── render.yaml                  # Render Infrastructure-as-Code Blueprint (Web + Key Value + 10 GB Disk)
+├── CONTRIBUTING.md              # Branching, testing, bilingual & architecture contribution guide
+├── SECURITY.md                  # Vulnerability disclosure policy & defense-in-depth overview
+├── CODE_OF_CONDUCT.md           # Contributor Covenant v2.1 community standards
+└── LICENSE                      # MIT License
 ```
 
 ---
@@ -254,7 +269,7 @@ All settings are documented in [`.env.example`](.env.example). Essential variabl
 | **Redis & Sessions** | `REDIS_URL`, `SESSION_TYPE`, `SESSION_COOKIE_SECURE`, `SESSION_COOKIE_SAMESITE` | Uses `redis` in cloud/Docker (`cachelib` in local dev) |
 | **Proxy & Rate Limits** | `TRUSTED_PROXY_COUNT`, `RATE_LIMIT_GLOBAL`, `RATE_LIMIT_AUTH`, `RATE_LIMIT_EXPENSIVE`, `APP_DOMAIN` | Set `TRUSTED_PROXY_COUNT=2` behind Cloudflare + Render ingress |
 | **Agricultural AI** | `AI_PROVIDER`, `HF_INFERENCE_URL`, `HF_TOKEN`, `AI_REQUEST_TIMEOUT_SECONDS` | `AI_PROVIDER=own-ai` isolates inference from web processes |
-| **Auth, Mail & Payments** | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `BAKONG_TOKEN`, `PAYPAL_CLIENT_ID` | Optional integrations gracefully degrade when unset |
+| **Auth, Mail & Payments** | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API_KEY`, `KHQRPAY_SECRET_KEY`, `KHQRPAY_WEBHOOK_SECRET`, `BAKONG_TOKEN`, `PAYPAL_CLIENT_ID` | Server-only secrets; optional integrations gracefully degrade when unset |
 
 ---
 
@@ -263,7 +278,7 @@ All settings are documented in [`.env.example`](.env.example). Essential variabl
 CI executes dependency integrity checks, lockfile verification, npm security audits, production builds, and regression tests via [`.github/workflows/dependency-audit.yml`](.github/workflows/dependency-audit.yml).
 
 ```bash
-# Backend unit & integration tests (228 tests)
+# Backend unit & integration tests (237 tests)
 .venv/bin/python -m unittest discover -s backend/tests -v
 
 # Frontend typecheck, build & Node regression suite (58 tests)
@@ -321,3 +336,11 @@ Refer to [`ai/deployment/README.md`](ai/deployment/README.md) for hosting the st
 | [Render + Neon Guide](docs/render_migration.md) | Blueprint deployment for Render Web Service, Redis KV, Disk & Neon DB |
 | [DigitalOcean + Neon Guide](docs/digitalocean_neon_migration.md) | VPS deployment with Docker Compose, Caddy, and Neon |
 | [OpenAPI Auth Spec](docs/api/openapi_auth_spec.json) · [Postman](docs/api/postman_auth_collection.json) | Authentication API schema and ready-to-import test collection |
+
+---
+
+## Contributing, Security & License
+
+- **Contributing:** Read [CONTRIBUTING.md](CONTRIBUTING.md) for branch conventions, local test gates, and PR checklists, and review our [Code of Conduct](CODE_OF_CONDUCT.md).
+- **Security:** Found a vulnerability? Follow our private disclosure process in [SECURITY.md](SECURITY.md).
+- **License:** Distributed under the [MIT License](LICENSE).
