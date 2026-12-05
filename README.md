@@ -6,9 +6,10 @@
 
 Full-stack monorepo combining a **Flask** backend, **React + TypeScript** web workspace (with interactive Three.js 3D showcase and PWA mobile support), **Flutter** cross-platform client, and isolated **LoRA AI inference**. Built for farmers, agronomists, and administrators with complete **English** and **Khmer (ភាសាខ្មែរ)** support.
 
-[Live Production](https://www.agricultureexp.com) · [Architecture](docs/architecture.md) · [Quick Start](#getting-started) · [Deployment](#deployment) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Live Production](https://www.agricultureexp.com) · [Architecture](docs/architecture.md) · [Quick Start](#getting-started) · [Deployment](#deployment) · [Documentation](#documentation) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [![CI Audit & Tests](https://github.com/CHHORNGL/Project_Assignment/actions/workflows/dependency-audit.yml/badge.svg)](https://github.com/CHHORNGL/Project_Assignment/actions/workflows/dependency-audit.yml)
+[![Latest Release](https://img.shields.io/github/v/release/CHHORNGL/Project_Assignment?style=flat-square&color=111827)](https://github.com/CHHORNGL/Project_Assignment/releases/latest)
 [![Live Site](https://img.shields.io/badge/Live-agricultureexp.com-111827?style=flat-square&logo=googlechrome&logoColor=white)](https://www.agricultureexp.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](LICENSE)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-0F172A?style=flat-square)](SECURITY.md)
@@ -134,7 +135,8 @@ Project_Assignment/
 │   ├── agents/                  # Custom code review agent instructions
 │   ├── workflows/               # CI pipeline (pip check, lockfile parity, npm audit, build, unit tests)
 │   ├── PULL_REQUEST_TEMPLATE.md # Standardized PR summary, testing, and screenshot checklist
-│   └── dependabot.yml           # Weekly automated dependency updates (pip, npm, pub, docker, actions)
+│   ├── dependabot.yml           # Weekly automated dependency updates (pip, npm, pub, docker, actions)
+│   └── release.yml              # Categorized automatic GitHub release notes configuration
 ├── backend/                     # Flask application, Gunicorn config, migrations, seeds, and tests
 │   ├── app/
 │   │   ├── blueprints/          # Role & feature routes (admin, api, assistant, auth, expert, farmer, main, staff, user, weather)
@@ -163,6 +165,7 @@ Project_Assignment/
 ├── Dockerfile                   # Multi-stage build (Node 22 Vite builder -> Python 3.11 runtime)
 ├── docker-compose.yml           # Local full stack (PostgreSQL 15 + Redis 7 + Flask + optional Cloudflared)
 ├── render.yaml                  # Render Infrastructure-as-Code Blueprint (Web + Key Value + 10 GB Disk)
+├── CHANGELOG.md                 # Semantic Versioning release history (Keep a Changelog)
 ├── CONTRIBUTING.md              # Branching, testing, bilingual & architecture contribution guide
 ├── SECURITY.md                  # Vulnerability disclosure policy & defense-in-depth overview
 ├── CODE_OF_CONDUCT.md           # Contributor Covenant v2.1 community standards
@@ -341,6 +344,7 @@ Refer to [`ai/deployment/README.md`](ai/deployment/README.md) for hosting the st
 
 ## Contributing, Security & License
 
+- **Releases & Changelog:** Track versioned releases on [GitHub Releases](https://github.com/CHHORNGL/Project_Assignment/releases) and in [CHANGELOG.md](CHANGELOG.md).
 - **Contributing:** Read [CONTRIBUTING.md](CONTRIBUTING.md) for branch conventions, local test gates, and PR checklists, and review our [Code of Conduct](CODE_OF_CONDUCT.md).
 - **Security:** Found a vulnerability? Follow our private disclosure process in [SECURITY.md](SECURITY.md).
 - **License:** Distributed under the [MIT License](LICENSE).
