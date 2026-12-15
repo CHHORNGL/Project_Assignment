@@ -36,7 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.6.0
   shared_preferences: ^2.5.5
-  provider: ^6.1.5+1
+  provider: ^6.1.6
   intl: ^0.20.3
   image_picker: ^1.2.3
   google_fonts: ^8.2.1
