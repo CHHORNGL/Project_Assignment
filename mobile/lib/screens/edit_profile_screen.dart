@@ -53,19 +53,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       setState(() => _isUploading = true);
       
       try {
-        final success = await ApiService.updateProfileAvatar(File(image.path));
+        final result = await ApiService.updateProfileAvatar(File(image.path));
         
-        if (success && mounted) {
+        if (result['success'] == true && mounted) {
+          final user = context.read<AuthProvider>().user;
+          if (user != null) {
+            await NetworkImage(ApiService.avatarUrl(user.id)).evict();
+            if (!mounted) return;
+          }
           setState(() {
             _cacheBuster = DateTime.now().millisecondsSinceEpoch;
           });
-          Provider.of<AuthProvider>(context, listen: false).checkAuthStatus();
+          context.read<AuthProvider>().checkAuthStatus();
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Profile picture updated successfully!', style: TextStyle(color: Colors.white)), backgroundColor: Colors.green),
           );
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to update profile picture.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.red),
+            SnackBar(content: Text(result['error'] ?? 'Failed to update profile picture.', style: TextStyle(color: Colors.white)), backgroundColor: Colors.red),
           );
         }
       } catch (e) {
@@ -133,7 +138,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final user = Provider.of<AuthProvider>(context).user;
     final avatarUrl = user?.id != null 
-        ? '${ApiService.baseUrl.replaceAll('/api', '/users')}/avatar/${user!.id}?v=$_cacheBuster'
+        ? '${ApiService.avatarUrl(user!.id)}?v=$_cacheBuster'
         : null;
     
     return Scaffold(

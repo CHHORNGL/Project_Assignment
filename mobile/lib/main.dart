@@ -36,18 +36,20 @@ class _AgriAppState extends State<AgriApp> {
   @override
   void initState() {
     super.initState();
-    _initializeApp();
-  }
 
-  Future<void> _initializeApp() async {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      
+      if (!mounted) return;
+      final authProvider = context.read<AuthProvider>();
+
       await Future.wait([
         authProvider.checkAuthStatus(),
-        Future.delayed(const Duration(milliseconds: 2500)), // Ensure animation completes
+        precacheImage(
+          const AssetImage('assets/images/rice_fields.png'),
+          context,
+        ),
+        Future<void>.delayed(const Duration(milliseconds: 800)),
       ]);
-      
+
       if (mounted) {
         setState(() {
           _showSplash = false;
@@ -58,42 +60,40 @@ class _AgriAppState extends State<AgriApp> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
     return MaterialApp(
-          title: 'Agri System',
-          debugShowCheckedModeBanner: false,
-        themeMode: ThemeMode.light,
-          theme: _buildTheme(Brightness.light, context),
-          darkTheme: _buildTheme(Brightness.dark, context),
-        home: Consumer<AuthProvider>(
-            builder: (context, auth, _) {
-              if (_showSplash) {
-                return const SplashScreen();
-              }
-              if (auth.isLoading && auth.user == null) {
-                return const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (auth.isAuthenticated) {
-                return const FarmerDashboardScreen();
-              }
-              return const LoginScreen();
-            },
-          ),
-        );
+      // Drop all private routes on logout or expiry, including open dialogs.
+      key: ValueKey(auth.user?.id),
+      title: 'Agri System',
+      debugShowCheckedModeBanner: false,
+      themeMode: ThemeMode.light,
+      theme: _buildTheme(Brightness.light, context),
+      darkTheme: _buildTheme(Brightness.dark, context),
+      home: _showSplash
+          ? const SplashScreen()
+          : auth.isAuthenticated
+          ? const FarmerDashboardScreen()
+          : const LoginScreen(),
+    );
   }
 
   ThemeData _buildTheme(Brightness brightness, BuildContext context) {
     final isDark = brightness == Brightness.dark;
-    
+
     // Core Colors
     final primary = const Color(0xFF1B5E20);
     final secondary = const Color(0xFF4CAF50);
-    final background = isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFC);
+    final background = isDark
+        ? const Color(0xFF121212)
+        : const Color(0xFFF8FAFC);
     final surface = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final text = isDark ? const Color(0xFFE2E8F0) : const Color(0xFF0F172A);
-    final textMuted = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final inputFill = isDark ? const Color(0xFF2D2D2D) : const Color(0xFFF1F5F9);
+    final textMuted = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
+    final inputFill = isDark
+        ? const Color(0xFF2D2D2D)
+        : const Color(0xFFF1F5F9);
 
     return ThemeData(
       brightness: brightness,
@@ -106,10 +106,9 @@ class _AgriAppState extends State<AgriApp> {
         surface: surface,
       ),
       useMaterial3: true,
-      textTheme: GoogleFonts.interTextTheme(ThemeData(brightness: brightness).textTheme).apply(
-        bodyColor: text,
-        displayColor: text,
-      ),
+      textTheme: GoogleFonts.interTextTheme(
+        ThemeData(brightness: brightness).textTheme,
+      ).apply(bodyColor: text, displayColor: text),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
@@ -121,7 +120,10 @@ class _AgriAppState extends State<AgriApp> {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: inputFill,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -153,7 +155,9 @@ class _AgriAppState extends State<AgriApp> {
         elevation: isDark ? 2 : 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: isDark ? BorderSide.none : BorderSide(color: Colors.grey.withValues(alpha: 0.1)),
+          side: isDark
+              ? BorderSide.none
+              : BorderSide(color: Colors.grey.withValues(alpha: 0.1)),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(

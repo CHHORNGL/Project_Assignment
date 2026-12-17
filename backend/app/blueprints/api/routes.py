@@ -2,10 +2,8 @@ import datetime
 import hashlib
 import hmac
 import os
-import random
 import re
 import secrets
-import string
 import time
 
 import requests
@@ -91,6 +89,32 @@ def login_activity_revoke_others_api():
     return jsonify({"ok": True, "count": count, "message": "All other devices logged out successfully"})
 
 
+def _save_diagnosis(result, symptoms, *, automatic=False):
+    """Keep the original recommendation available after a knowledge base update."""
+    disease = result["rule"].disease
+    recommendations = result.get("recommendations") or {}
+    record = Diagnosis(
+        farmer_id=current_user.id,
+        crop_id=disease.crop_id if disease else None,
+        crop_name=disease.crop.name if disease and disease.crop else "Unknown",
+        disease_id=disease.id if disease else None,
+        disease_name=disease.name if disease else "Unknown",
+        diagnosis_category="General" if automatic else "Manual",
+        symptoms=", ".join(symptoms),
+        status="AUTO" if automatic else "MANUAL",
+        confidence=result.get("confidence"),
+        confidence_level=result.get("confidence_tier"),
+        diagnosis_reason=result.get("reason"),
+        solution=recommendations.get("solution"),
+        prevention_recommendations="\n".join(recommendations.get("prevention") or []) or None,
+    )
+    db.session.add(record)
+    db.session.flush()
+    record_id = record.id
+    db.session.commit()
+    return record_id
+
+
 @api_bp.route("/diagnose", methods=["POST"])
 @login_required
 def perform_diagnosis():
@@ -121,21 +145,10 @@ def perform_diagnosis():
     rule = diagnosis_result["rule"]
     disease = rule.disease
 
-    diag = Diagnosis(
-        farmer_id=current_user.id,
-        crop_name=disease.crop.name if disease and disease.crop else "Unknown",
-        disease_id=disease.id if disease else None,
-        disease_name=disease.name if disease else "Unknown",
-        diagnosis_category="Manual",
-        symptoms=", ".join(symptoms),
-        status="MANUAL",
-        confidence=diagnosis_result.get("confidence"),
-        diagnosis_reason=diagnosis_result.get("reason"),
-    )
-    db.session.add(diag)
-    db.session.commit()
+    diagnosis_id = _save_diagnosis(diagnosis_result, symptoms)
 
     return jsonify({
+        "diagnosis_id": diagnosis_id,
         "success": True,
         "disease": disease.name if disease else "Unknown",
         "confidence": diagnosis_result.get("confidence"),
@@ -161,6 +174,23 @@ def chat_ask():
     return jsonify({"error": "AI failed to generate a reply"}), 500
 
 
+def _begin_verification(user, purpose):
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    user.two_factor_code = code
+    user.two_factor_expiry = _now_dt() + datetime.timedelta(minutes=10)
+    db.session.commit()
+    session["verify_user_id"] = user.id
+    session["verify_purpose"] = purpose
+    sent = _send_verification_email(user.email, code)
+    return jsonify({
+        "success": True,
+        "requires_2fa": True,
+        "purpose": purpose,
+        "email": user.email,
+        "email_sent": sent,
+    })
+
+
 @api_bp.route("/login", methods=["POST"])
 def login():
     data = request.get_json() or {}
@@ -178,39 +208,12 @@ def login():
     ).first()
 
     if user and user.check_password(password, upgrade=True):
+        if not user.is_active:
+            return jsonify({"error": "This account is inactive."}), 403
         if not user.is_verified:
-            code = "".join(random.choices(string.digits, k=6))
-            user.two_factor_code = code
-            user.two_factor_expiry = _now_dt() + datetime.timedelta(minutes=10)
-            db.session.commit()
-            sent = _send_verification_email(user.email, code)
-            session["verify_user_id"] = user.id
-            session["verify_purpose"] = "register"
-            return jsonify({
-                "success": True,
-                "requires_2fa": True,
-                "purpose": "register",
-                "email": user.email,
-                "email_sent": sent,
-                "code": None if sent else code,
-            })
-
-        if getattr(user, "two_factor_enabled", False):
-            code = "".join(random.choices(string.digits, k=6))
-            user.two_factor_code = code
-            user.two_factor_expiry = _now_dt() + datetime.timedelta(minutes=10)
-            db.session.commit()
-            sent = _send_verification_email(user.email, code)
-            session["verify_user_id"] = user.id
-            session["verify_purpose"] = "login"
-            return jsonify({
-                "success": True,
-                "requires_2fa": True,
-                "purpose": "login",
-                "email": user.email,
-                "email_sent": sent,
-                "code": None if sent else code,
-            })
+            return _begin_verification(user, "register")
+        if user.two_factor_enabled:
+            return _begin_verification(user, "login")
 
         db.session.commit()
         login_user(user, remember=False)
@@ -321,9 +324,12 @@ def verify_code():
     if not user_id:
         return jsonify({"error": "Session expired. Please log in again."}), 401
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return jsonify({"error": "User not found."}), 404
+
+    if not user.is_active:
+        return jsonify({"error": "This account is inactive."}), 403
 
     if not user.two_factor_code or user.two_factor_code != code:
         return jsonify({"error": "Invalid verification code."}), 400
@@ -363,17 +369,11 @@ def resend_code():
     if not user_id:
         return jsonify({"error": "Session expired."}), 401
 
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return jsonify({"error": "User not found."}), 404
 
-    code = "".join(random.choices(string.digits, k=6))
-    user.two_factor_code = code
-    user.two_factor_expiry = _now_dt() + datetime.timedelta(minutes=10)
-    db.session.commit()
-
-    sent = _send_verification_email(user.email, code)
-    return jsonify({"success": True, "email_sent": sent, "code": None if sent else code})
+    return _begin_verification(user, session.get("verify_purpose", "login"))
 
 
 @api_bp.route("/me", methods=["GET"])
@@ -385,6 +385,9 @@ def me():
         "username": current_user.username,
         "email": current_user.email,
         "roles": [r.name for r in (current_user.roles or [])],
+        "farmer_access": current_user.has_route_access("farmer"),
+        # The self-hosted model currently supports text only.
+        "photo_diagnosis_available": False,
         "ai_model": current_user.ai_model,
         "ai_api_key": None,
         "two_factor_enabled": getattr(current_user, "two_factor_enabled", False),
@@ -411,13 +414,15 @@ def get_crops():
     if not current_user.is_authenticated:
         return jsonify({"error": "Unauthorized"}), 401
 
-    crops = Crop.query.all()
+    crops = Crop.query.order_by(Crop.name).all()
     crops_list = []
     for c in crops:
         crops_list.append({
             "id": c.id,
             "name": c.name,
             "description": c.description,
+            "name_kh": c.name_kh,
+            "description_kh": c.description_kh,
             "emoji": c.emoji,
             "color": getattr(c, "color", "#10b981"),
         })
@@ -429,7 +434,9 @@ def get_symptoms():
     if not current_user.is_authenticated:
         return jsonify({"error": "Unauthorized"}), 401
 
-    crop_id = request.args.get("crop_id")
+    crop_id = request.args.get("crop_id", type=int)
+    if "crop_id" in request.args and (not crop_id or not 1 <= crop_id <= 2147483647):
+        return jsonify({"error": "Invalid crop ID."}), 400
     if crop_id:
         symptoms = Symptom.query.join(Symptom.rules).join(Rule.disease).filter(
             Disease.crop_id == crop_id
@@ -454,15 +461,24 @@ def get_history():
     if not current_user.is_authenticated:
         return jsonify({"error": "Unauthorized"}), 401
 
-    diagnoses = Diagnosis.query.filter_by(farmer_id=current_user.id).order_by(Diagnosis.created_at.desc()).all()
+    diagnoses = Diagnosis.query.filter_by(farmer_id=current_user.id).order_by(
+        Diagnosis.created_at.desc(), Diagnosis.id.desc()
+    )
+    if "limit" in request.args:
+        limit = request.args.get("limit", type=int)
+        if not limit or not 1 <= limit <= 100:
+            return jsonify({"error": "Limit must be between 1 and 100."}), 400
+        diagnoses = diagnoses.limit(limit)
     history = []
     for d in diagnoses:
         history.append({
             "id": d.id,
             "diagnosis_type": d.diagnosis_category or d.status,
+            "status": d.status,
+            "prevention": d.prevention_recommendations,
             "crop": d.crop_name or (d.crop.name if d.crop else "Unknown"),
             "disease": d.disease_name or (d.disease.name if d.disease else "Unknown"),
-            "severity": d.confidence_level or (str(round((d.confidence or 0) * 100)) + "%") if d.confidence else "N/A",
+            "severity": d.confidence_level or (f"{d.confidence:.0%}" if d.confidence is not None else "N/A"),
             "created_at": d.created_at.isoformat() if d.created_at else None,
             "symptoms": d.symptoms.split(", ") if d.symptoms else [],
             "reason": d.diagnosis_reason,
@@ -479,7 +495,7 @@ def _slugify_username(value: str) -> str:
 
 
 def _unique_username(base: str) -> str:
-    base = _slugify_username(base)
+    base = _slugify_username(base)[:40]
     candidate = base
     counter = 1
     while User.query.filter_by(username=candidate).first():
@@ -512,22 +528,7 @@ def register():
         user.roles.append(farmer_role)
 
     db.session.add(user)
-    db.session.commit()
-
-    code = "".join(random.choices(string.digits, k=6))
-    user.two_factor_code = code
-    user.two_factor_expiry = _now_dt() + datetime.timedelta(minutes=10)
-    db.session.commit()
-    _send_verification_email(user.email, code)
-    session["verify_user_id"] = user.id
-    session["verify_purpose"] = "register"
-
-    return jsonify({
-        "success": True,
-        "requires_2fa": True,
-        "purpose": "register",
-        "email": user.email,
-    })
+    return _begin_verification(user, "register")
 
 
 @api_bp.route("/diagnose/image", methods=["POST"])
@@ -557,7 +558,9 @@ def diagnose_image():
     )
 
     if not ai_result or not ai_result.get("matched_symptoms"):
-        return jsonify({"error": "Could not detect any symptoms from the image. Please try a clearer picture."}), 400
+        return jsonify({
+            "error": (ai_result or {}).get("notes") or "No symptoms detected. Please try manual diagnosis.",
+        }), 400
 
     matched = ai_result["matched_symptoms"]
     diagnosis_result = rule_diagnose(symptoms_input=matched)
@@ -574,21 +577,10 @@ def diagnose_image():
     rule = diagnosis_result["rule"]
     disease = rule.disease
 
-    diag = Diagnosis(
-        farmer_id=current_user.id,
-        crop_name="Unknown",
-        disease_id=disease.id if disease else None,
-        disease_name=disease.name if disease else "Unknown",
-        diagnosis_category="General",
-        symptoms=", ".join(matched),
-        status="AUTO",
-        confidence=diagnosis_result.get("confidence"),
-        diagnosis_reason=diagnosis_result.get("reason"),
-    )
-    db.session.add(diag)
-    db.session.commit()
+    diagnosis_id = _save_diagnosis(diagnosis_result, matched, automatic=True)
 
     return jsonify({
+        "diagnosis_id": diagnosis_id,
         "success": True,
         "disease": disease.name if disease else "Unknown",
         "confidence": diagnosis_result.get("confidence"),
@@ -630,26 +622,41 @@ def google_login_api():
         if not google_sub or not email:
             return jsonify({"error": "Incomplete Google profile"}), 400
 
+        audiences = {
+            os.getenv("GOOGLE_CLIENT_ID"),
+            os.getenv("GOOGLE_IOS_CLIENT_ID", "58641591919-0om8j6nv7j7g1t59v04l4onv4otfofn2.apps.googleusercontent.com"),
+        }
+        if not user_info.get("aud") or user_info["aud"] not in audiences:
+            return jsonify({"error": "Google token is for another application."}), 401
+        if str(user_info.get("email_verified")).lower() != "true":
+            return jsonify({"error": "A verified Google email is required."}), 401
+
         user = User.query.filter_by(google_sub=google_sub).first()
         if not user:
             user = User.query.filter_by(email=email).first()
             if user:
+                if user.google_sub and user.google_sub != google_sub:
+                    return jsonify({"error": "Email already linked to another account."}), 409
                 user.google_sub = google_sub
             else:
+                farmer_role = Role.query.filter_by(name="farmer").first()
+                if not farmer_role:
+                    return jsonify({"error": "Farmer role is unavailable."}), 503
                 user = User(
                     email=email,
-                    username=email.split("@")[0],
+                    username=_unique_username(email.split("@")[0]),
                     is_active=True,
+                    is_verified=True,
                     google_sub=google_sub,
                 )
-                farmer_role = Role.query.filter_by(name="farmer").first()
-                if farmer_role:
-                    user.roles.append(farmer_role)
+                user.set_password(secrets.token_urlsafe(32))
+                user.roles.append(farmer_role)
                 db.session.add(user)
 
-        farmer_role = Role.query.filter_by(name="farmer").first()
-        if farmer_role and farmer_role not in user.roles:
-            user.roles.append(farmer_role)
+        if not user.is_active:
+            return jsonify({"error": "This account is inactive."}), 403
+        if not user.is_verified or user.two_factor_enabled:
+            return _begin_verification(user, "login" if user.is_verified else "register")
 
         db.session.commit()
         login_user(user, remember=False)
@@ -668,8 +675,8 @@ def google_login_api():
                 "has_password": False if user.google_sub else bool(user.password_hash),
             },
         })
-    except Exception as e:  # noqa: BLE001
-        return jsonify({"error": str(e)}), 500
+    except requests.RequestException:
+        return jsonify({"error": "Google authentication is unavailable."}), 503
 
 
 @api_bp.route("/update-profile", methods=["POST"])

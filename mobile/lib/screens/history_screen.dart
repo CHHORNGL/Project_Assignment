@@ -24,11 +24,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _fetchHistory() async {
     try {
       final data = await ApiService.getHistory();
+      if (!mounted) return;
       setState(() {
         _history = data;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = 'Failed to load history: $e';
         _isLoading = false;
@@ -95,6 +97,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     _buildResultCard('Reasoning', result['reason'], Icons.psychology),
                   if (result['solution'] != null)
                     _buildResultCard('Treatment', result['solution'], Icons.medical_services),
+                  if (result['prevention'] != null)
+                    _buildResultCard('Prevention', result['prevention'], Icons.shield_outlined),
                 ],
               ),
             ),
@@ -182,11 +186,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return RefreshIndicator(
       onRefresh: _fetchHistory,
       child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
         itemCount: _history.length,
         itemBuilder: (context, index) {
           final item = _history[index];
-          final isAI = item['diagnosis_type'].toString().toLowerCase().contains('auto');
+          final isAI = item['status'] == 'AUTO' || item['diagnosis_type'].toString().toLowerCase().contains('auto');
           final date = item['created_at'] != null 
             ? DateFormat('MMM d, yyyy - h:mm a').format(DateTime.parse(item['created_at']))
             : 'Unknown Date';
@@ -227,10 +232,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                item['crop'] ?? 'Unknown',
+                              Expanded(child: Text(
+                                item['crop'] ?? 'Unknown', overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w600),
-                              ),
+                              )),
                               Text(
                                 date.split(' - ')[0],
                                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),

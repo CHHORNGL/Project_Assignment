@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import '../widgets/agri_brand.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/language_provider.dart';
 import '../utils/translations.dart';
-import 'login_screen.dart';
 import 'crop_knowledge_base_screen.dart';
 import 'history_screen.dart';
 import 'crop_scan_screen.dart';
@@ -44,10 +44,7 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       extendBody: true,
       appBar: AppBar(
-        title: Image.asset(
-          'assets/images/logo.jpg',
-          height: 40,
-        ),
+        title: const AgriBrand(size: 34),
         centerTitle: true,
         elevation: 0,
       ),
@@ -123,8 +120,24 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
   }
 }
 
-class _DashboardView extends StatelessWidget {
+class _DashboardView extends StatefulWidget {
   const _DashboardView();
+
+  @override
+  State<_DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<_DashboardView> {
+  Future<List<Json>> _latest = ApiService.getHistory(latestOnly: true);
+
+  void _refreshLatest() {
+    if (mounted) setState(() => _latest = ApiService.getHistory(latestOnly: true));
+  }
+
+  Future<void> _openDiagnosis(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    _refreshLatest();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +155,7 @@ class _DashboardView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
+                Expanded(child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -152,6 +165,8 @@ class _DashboardView extends StatelessWidget {
                     SizedBox(height: 4),
                     Text(
                       user?.username ?? tr('farmer', lang),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 28, 
                         fontWeight: FontWeight.w800, 
@@ -160,7 +175,7 @@ class _DashboardView extends StatelessWidget {
                       ),
                     ).animate().fade(delay: 100.ms).slideX(begin: -0.1),
                   ],
-                ),
+                )),
                 Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -172,7 +187,7 @@ class _DashboardView extends StatelessWidget {
                     radius: 26,
                     backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     backgroundImage: user?.id != null 
-                        ? NetworkImage('${ApiService.baseUrl.replaceAll('/api', '/users')}/avatar/${user!.id}') 
+                        ? NetworkImage(ApiService.avatarUrl(user!.id))
                         : null,
                     child: user?.id == null 
                         ? Text(user?.username.substring(0, 1).toUpperCase() ?? 'F', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold, fontSize: 20))
@@ -184,39 +199,32 @@ class _DashboardView extends StatelessWidget {
             
             SizedBox(height: 36),
             
-            // Weather / Status Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Theme.of(context).dividerColor, width: 1.5),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 15, offset: const Offset(0, 5)),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: Colors.blue.shade50, shape: BoxShape.circle),
-                    child: Icon(Icons.wb_sunny_outlined, size: 28, color: Colors.blue.shade600),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(tr('farm_status', lang), style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w600)),
-                        SizedBox(height: 4),
-                        Text(tr('optimal_conditions', lang), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Theme.of(context).textTheme.bodyLarge?.color ?? Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black87)),
-                      ],
+            FutureBuilder<List<Json>>(
+              future: _latest,
+              builder: (context, snapshot) {
+                final last = snapshot.data?.firstOrNull;
+                final loading = snapshot.connectionState == ConnectionState.waiting;
+                return Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    leading: const Icon(Icons.history_rounded),
+                    title: Text(tr('latest_diagnosis', lang)),
+                    subtitle: Text(
+                      loading ? '…' : snapshot.hasError
+                        ? tr('history_retry', lang)
+                        : last == null ? tr('history_empty', lang)
+                        : "${last['crop']} · ${last['disease']}",
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    trailing: Icon(snapshot.hasError ? Icons.refresh : Icons.chevron_right),
+                    onTap: snapshot.hasError ? _refreshLatest : () => _openDiagnosis(const HistoryScreen()),
                   ),
-                ],
-              ),
-            ).animate().fade(delay: 300.ms).slideY(begin: 0.1),
-            
+                );
+              },
+            ),
+
             SizedBox(height: 40),
             
             Text(
@@ -234,7 +242,7 @@ class _DashboardView extends StatelessWidget {
                     label: tr('new_scan', lang),
                     iconColor: Colors.green,
                     onTap: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CropScanScreen()));
+                      _openDiagnosis(const CropScanScreen());
                     },
                   ).animate().fade(delay: 500.ms).scale(curve: Curves.easeOutBack),
                 ),
@@ -245,7 +253,7 @@ class _DashboardView extends StatelessWidget {
                     label: tr('manual_diagnosis', lang),
                     iconColor: Colors.orange,
                     onTap: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualDiagnosisScreen()));
+                      _openDiagnosis(const ManualDiagnosisScreen());
                     },
                   ).animate().fade(delay: 550.ms).scale(curve: Curves.easeOutBack),
                 ),
@@ -260,7 +268,7 @@ class _DashboardView extends StatelessWidget {
                     label: tr('history', lang),
                     iconColor: Colors.blue,
                     onTap: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryScreen()));
+                      _openDiagnosis(const HistoryScreen());
                     },
                   ).animate().fade(delay: 600.ms).scale(curve: Curves.easeOutBack),
                 ),
@@ -362,8 +370,12 @@ class _ProfileViewState extends State<_ProfileView> {
   }
 
   Future<void> _loadUnreadCount() async {
-    final count = await ApiService.getUnreadNotificationsCount();
-    if (mounted) setState(() => _unreadNotifications = count);
+    try {
+      final count = await ApiService.getUnreadNotificationsCount();
+      if (mounted) setState(() => _unreadNotifications = count);
+    } on ApiException {
+      // Keep the last count until the next refresh.
+    }
   }
 
   void _openNotifications() async {
@@ -371,7 +383,7 @@ class _ProfileViewState extends State<_ProfileView> {
       context,
       MaterialPageRoute(builder: (_) => const NotificationsScreen()),
     );
-    _loadUnreadCount();
+    if (mounted) _loadUnreadCount();
   }
 
   @override
@@ -412,7 +424,7 @@ class _ProfileViewState extends State<_ProfileView> {
                       radius: 40,
                       backgroundColor: Colors.white,
                       backgroundImage: user?.id != null 
-                          ? NetworkImage('${ApiService.baseUrl.replaceAll('/api', '/users')}/avatar/${user!.id}') 
+                          ? NetworkImage(ApiService.avatarUrl(user!.id))
                           : null,
                       child: user?.id == null ? Text(
                         user?.username.substring(0, 1).toUpperCase() ?? 'F',
@@ -439,7 +451,7 @@ class _ProfileViewState extends State<_ProfileView> {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          user?.email ?? 'farmer@agrisystem.com',
+                          user?.email ?? '',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.9), 
                             fontSize: 14
@@ -630,14 +642,7 @@ class _ProfileViewState extends State<_ProfileView> {
                   width: double.infinity,
                   height: 60,
                   child: TextButton.icon(
-                    onPressed: () async {
-                      await authProvider.logout();
-                      if (context.mounted) {
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (_) => const LoginScreen()),
-                        );
-                      }
-                    },
+                    onPressed: authProvider.logout,
                     icon: const Icon(Icons.logout, size: 22),
                     label: Text(tr('log_out', lang), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     style: TextButton.styleFrom(

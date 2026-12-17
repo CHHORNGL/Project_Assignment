@@ -68,7 +68,9 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/
+    - assets/images/agri_mark.png
+    - assets/images/google_logo.png
+    - assets/images/rice_fields.png
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

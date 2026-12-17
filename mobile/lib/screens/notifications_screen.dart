@@ -17,6 +17,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _isLoadingMore = false;
   List<dynamic> _notifications = [];
   int? _nextPage;
+  String? _error;
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -41,29 +42,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  Future<void> _fetchNotifications() async {
-    setState(() => _isLoading = true);
-    final data = await ApiService.getNotifications();
-    final items = data['items'] as List<dynamic>;
-    setState(() {
-      _notifications = items;
-      _nextPage = data['nextPage'];
-      _isLoading = false;
-    });
-    _markVisibleAsSeen(items);
-  }
+  Future<void> _fetchNotifications() => _loadPage(1);
 
   Future<void> _loadMore() async {
-    if (_nextPage == null) return;
-    setState(() => _isLoadingMore = true);
-    final data = await ApiService.getNotifications(page: _nextPage!);
-    final items = data['items'] as List<dynamic>;
+    if (_nextPage != null && !_isLoadingMore) await _loadPage(_nextPage!);
+  }
+
+  Future<void> _loadPage(int page) async {
     setState(() {
-      _notifications.addAll(items);
-      _nextPage = data['nextPage'];
-      _isLoadingMore = false;
+      _isLoading = page == 1;
+      _isLoadingMore = page > 1;
+      _error = null;
     });
-    _markVisibleAsSeen(items);
+    try {
+      final data = await ApiService.getNotifications(page: page);
+      if (!mounted) return;
+      final items = data['items'] as List<dynamic>;
+      setState(() {
+        _notifications = page == 1 ? items : [..._notifications, ...items];
+        _nextPage = data['next_page'];
+      });
+      _markVisibleAsSeen(items);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (page == 1) {
+        setState(() => _error = e.message);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = _isLoadingMore = false);
+    }
   }
 
   Future<void> _markVisibleAsSeen(List<dynamic> items) async {
@@ -133,6 +142,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: TextButton.icon(
+                  onPressed: _fetchNotifications,
+                  icon: const Icon(Icons.refresh),
+                  label: Text('$_error Retry'),
+                ))
           : _notifications.isEmpty
               ? _buildEmptyState(lang)
               : RefreshIndicator(
@@ -209,14 +224,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _buildNotificationItem(
       Map<String, dynamic> item, Color color, bool isUnread, String lang) {
-    return Container(
+    return Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: isUnread ? color.withValues(alpha: 0.06) : Colors.white,
+      color: isUnread ? color.withValues(alpha: 0.06) : Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isUnread ? color.withValues(alpha: 0.3) : Colors.grey.shade200,
-        ),
+        side: BorderSide(color: isUnread ? color.withValues(alpha: 0.3) : Colors.grey.shade200),
       ),
       child: ListTile(
         leading: CircleAvatar(

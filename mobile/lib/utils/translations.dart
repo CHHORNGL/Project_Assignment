@@ -2,8 +2,9 @@ const Map<String, Map<String, String>> appTranslations = {
   'en': {
     'welcome_back': 'Welcome back,',
     'farmer': 'Farmer',
-    'farm_status': 'Farm Status',
-    'optimal_conditions': 'Optimal conditions today',
+    'latest_diagnosis': 'Latest diagnosis',
+    'history_retry': 'Could not load history. Tap to retry.',
+    'history_empty': 'No diagnoses yet',
     'operations': 'Operations',
     'new_scan': 'New Scan',
     'manual_diagnosis': 'Manual Diagnosis',
@@ -62,8 +63,9 @@ const Map<String, Map<String, String>> appTranslations = {
   'km': {
     'welcome_back': 'សូមស្វាគមន៍,',
     'farmer': 'កសិករ',
-    'farm_status': 'ស្ថានភាពកសិដ្ឋាន',
-    'optimal_conditions': 'អាកាសធាតុអំណោយផលល្អ',
+    'latest_diagnosis': 'លទ្ធផលវិភាគចុងក្រោយ',
+    'history_retry': 'មិនអាចផ្ទុកប្រវត្តិបានទេ។ ចុចដើម្បីព្យាយាមម្ដងទៀត។',
+    'history_empty': 'មិនទាន់មានប្រវត្តិវិភាគទេ',
     'operations': 'ប្រតិបត្តិការ',
     'new_scan': 'ស្កេនថ្មី',
     'manual_diagnosis': 'វិភាគដោយដៃ',
