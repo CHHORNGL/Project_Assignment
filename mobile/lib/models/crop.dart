@@ -13,11 +13,19 @@ class Crop {
     required this.color,
   });
 
-  factory Crop.fromJson(Map<String, dynamic> json) {
+  factory Crop.fromJson(Map<String, dynamic> json, {bool khmer = false}) {
+    String text(String key) {
+      final translated = json['${key}_kh'];
+      if (khmer && translated is String && translated.isNotEmpty) {
+        return translated;
+      }
+      return json[key] ?? '';
+    }
+
     return Crop(
       id: json['id'],
-      name: json['name'] ?? '',
-      description: json['description'] ?? '',
+      name: text('name'),
+      description: text('description'),
       emoji: json['emoji'] ?? '🌱',
       color: json['color'] ?? '#10b981',
     );

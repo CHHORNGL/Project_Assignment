@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/agri_brand.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -33,19 +34,14 @@ class AboutScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.2),
-                      ),
-                      child: ClipOval(
-                        child: Image.asset('assets/images/logo.jpg', width: 64, height: 64, fit: BoxFit.cover),
-                      ),
+                    const CircleAvatar(
+                      radius: 42,
+                      backgroundColor: Color(0xFFFFFCF1),
+                      child: AgriBrand(size: 60, markOnly: true),
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Agri Expert System',
+                      'Agri System',
                       style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
                     ).animate().fade(delay: 100.ms).slideY(),
                     const SizedBox(height: 6),

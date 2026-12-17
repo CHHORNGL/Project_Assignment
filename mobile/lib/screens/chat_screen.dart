@@ -36,12 +36,17 @@ class _ChatScreenState extends State<ChatScreen> {
     
     _scrollToBottom();
 
-    final reply = await ApiService.sendChatMessage(userText);
+    String reply;
+    try {
+      reply = await ApiService.sendChatMessage(userText);
+    } on ApiException catch (e) {
+      reply = e.message;
+    }
     
     if (mounted) {
       setState(() {
         _isTyping = false;
-        _messages.add(ChatMessage(reply ?? 'Sorry, I am having trouble connecting right now.', false));
+        _messages.add(ChatMessage(reply, false));
       });
       _scrollToBottom();
     }
@@ -75,7 +80,7 @@ class _ChatScreenState extends State<ChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('AI Agronomist', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87)),
-                Text('Online', style: TextStyle(color: Colors.green, fontSize: 12)),
+                Text('Agri System', style: TextStyle(color: Colors.green, fontSize: 12)),
               ],
             ),
           ],

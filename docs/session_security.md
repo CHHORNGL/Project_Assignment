@@ -61,10 +61,11 @@ before deleting its local cookie. If offline, local logout still completes, but
 server revocation cannot happen until connectivity returns; the old server session
 remains subject to its timeouts.
 
-The existing mobile API base URL is still a local HTTP development address.
-Production mobile traffic must use your HTTPS API hostname. Cookies are still
-stored in SharedPreferences; moving them into platform secure storage is separate
-mobile hardening. No full device/emulator flow was run for this change.
+Debug builds default to the host loopback address for each simulator.
+Profile and release builds require an HTTPS `API_BASE_URL`. The app scopes
+saved sessions to that address and removes them on expiry or revocation.
+Cookies are still stored in SharedPreferences. See [mobile setup](../mobile/README.md)
+for connection and sign-in instructions.
 
 ## Activation and limits
 
@@ -90,8 +91,7 @@ policy and the previously identified Telegram login bypass remain separate issue
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
-dart tests/session_cookie_test.dart
-dart analyze mobile/lib/services/api_service.dart mobile/lib/services/session_cookie.dart
+(cd mobile && flutter test && flutter analyze)
 docker compose config --quiet
 ```
 

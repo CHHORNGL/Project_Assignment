@@ -257,6 +257,8 @@ flutter pub get
 flutter run
 ```
 
+See [mobile setup](mobile/README.md) for simulator defaults, a separate local API on port 5051, and physical device or release builds with `API_BASE_URL`.
+
 </details>
 
 ---

@@ -2,7 +2,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
 import '../services/api_service.dart';
+import '../providers/auth_provider.dart';
+import 'manual_diagnosis_screen.dart';
 
 class CropScanScreen extends StatefulWidget {
   const CropScanScreen({super.key});
@@ -50,13 +53,6 @@ class _CropScanScreenState extends State<CropScanScreen> {
       _isDiagnosing = false;
     });
 
-    if (!mounted) return;
-
-    if (result == null) {
-      _showErrorDialog("Diagnosis failed. Please check your connection.");
-      return;
-    }
-
     if (result.containsKey('error')) {
       _showErrorDialog(result['error']);
       return;
@@ -83,7 +79,11 @@ class _CropScanScreenState extends State<CropScanScreen> {
       context: context,
       builder: (ctx) {
         List<dynamic> symptoms = result['symptoms'] ?? [];
-        List<dynamic> recommendations = result['recommendations'] ?? [];
+        final advice = result['recommendations'] as Json?;
+        final recommendations = [
+          if (advice?['solution'] != null) advice!['solution'],
+          ...?advice?['prevention'] as List?,
+        ];
         String disease = result['disease'] ?? "Unknown Disease";
         String confidenceTier = (result['confidence_tier'] ?? "Low").toString().toUpperCase();
         
@@ -149,7 +149,34 @@ class _CropScanScreenState extends State<CropScanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.watch<AuthProvider>().user?.photoDiagnosisAvailable != true) {
+      return Scaffold(
+        appBar: Navigator.canPop(context) ? AppBar() : null,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(32, 24, 32, 112),
+            child: Column(
+              children: [
+                Icon(Icons.eco_outlined, size: 56, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(height: 20),
+                Text('Diagnose by symptoms', style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 12),
+                const Text('Photo analysis is unavailable on this server. Choose a crop and select the symptoms you see to check for a match.',
+                  textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const ManualDiagnosisScreen())),
+                  child: const Text('Manual diagnosis'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
+      appBar: Navigator.canPop(context) ? AppBar() : null,
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(

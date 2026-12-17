@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/api_service.dart';
 import '../models/crop.dart';
+import 'package:provider/provider.dart';
+import '../providers/language_provider.dart';
 
 class CropKnowledgeBaseScreen extends StatefulWidget {
   const CropKnowledgeBaseScreen({super.key});
@@ -23,12 +25,15 @@ class _CropKnowledgeBaseScreenState extends State<CropKnowledgeBaseScreen> {
 
   Future<void> _fetchCrops() async {
     try {
+      final khmer = context.read<LanguageProvider>().currentLanguage == 'km';
       final data = await ApiService.getCrops();
+      if (!mounted) return;
       setState(() {
-        _crops = data.map((e) => Crop.fromJson(e)).toList();
+        _crops = data.map((e) => Crop.fromJson(e, khmer: khmer)).toList();
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = 'Failed to load crops: $e';
         _isLoading = false;
@@ -132,6 +137,8 @@ class _CropKnowledgeBaseScreenState extends State<CropKnowledgeBaseScreen> {
                   child: Theme(
                     data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                     child: ExpansionTile(
+                      shape: const Border(),
+                      collapsedShape: const Border(),
                       tilePadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                       iconColor: color,
                       collapsedIconColor: Colors.grey.shade400,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../providers/language_provider.dart';
-import '../services/api_service.dart';
 
 class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
@@ -18,8 +17,6 @@ class _LanguageScreenState extends State<LanguageScreen> {
     final langProvider = Provider.of<LanguageProvider>(context, listen: false);
     await langProvider.setLanguage(code);
     
-    // Sync with backend
-    await ApiService.setLanguage(code);
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -53,12 +50,14 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
   Widget _buildLanguageOption(String title, String code, String localName, String currentLang) {
     final isSelected = currentLang == code;
-    return Container(
+    return Card(
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: isSelected ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.05) : Colors.white,
+      color: isSelected ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.05) : Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isSelected ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3) : Colors.grey.shade200),
+        side: BorderSide(color: isSelected ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3) : Colors.grey.shade200),
       ),
       child: ListTile(
         onTap: () => _changeLanguage(code),

@@ -203,6 +203,34 @@ def update_language():
 # ===============================
 # USER PROFILE
 # ===============================
+def _apply_avatar(avatar_file):
+    if not avatar_file or not avatar_file.filename:
+        return "Choose an image to upload."
+    ext = os.path.splitext(avatar_file.filename)[1].lower()
+    if ext not in ALLOWED_AVATAR_EXTS:
+        return "Invalid avatar file type."
+    avatar_bytes = avatar_file.read(MAX_AVATAR_SIZE_BYTES + 1)
+    if not avatar_bytes:
+        return "Avatar file is empty."
+    if len(avatar_bytes) > MAX_AVATAR_SIZE_BYTES:
+        return "Avatar file is too large (max 2MB)."
+
+    current_user.avatar_data = avatar_bytes
+    current_user.avatar_mimetype = AVATAR_MIME_BY_EXT[ext]
+    current_user.avatar_path = None
+    return None
+
+
+@user_bp.route("/avatar", methods=["POST"])
+@login_required
+def update_avatar():
+    error = _apply_avatar(request.files.get("avatar"))
+    if error:
+        return jsonify(success=False, error=error), 400
+    db.session.commit()
+    return jsonify(success=True)
+
+
 @user_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
@@ -240,29 +268,14 @@ def profile():
             elif not email_value:
                 current_user.email = None
 
-        if full_name:
-            current_user.full_name = full_name
-        else:
-            current_user.full_name = None
+        if "full_name" in request.form:
+            current_user.full_name = full_name or None
 
         if avatar_file and avatar_file.filename:
-            ext = os.path.splitext(avatar_file.filename)[1].lower()
-            if ext not in ALLOWED_AVATAR_EXTS:
-                flash("Invalid avatar file type.", "danger")
+            error = _apply_avatar(avatar_file)
+            if error:
+                flash(error, "danger")
                 return redirect(url_for("user.profile"))
-
-            avatar_bytes = avatar_file.read() or b""
-            if not avatar_bytes:
-                flash("Avatar file is empty.", "danger")
-                return redirect(url_for("user.profile"))
-            if len(avatar_bytes) > MAX_AVATAR_SIZE_BYTES:
-                flash("Avatar file is too large (max 2MB).", "danger")
-                return redirect(url_for("user.profile"))
-
-            current_user.avatar_data = avatar_bytes
-            current_user.avatar_mimetype = AVATAR_MIME_BY_EXT.get(ext, "image/jpeg")
-            # Keep legacy path nullable for backward compatibility; DB is source of truth.
-            current_user.avatar_path = None
 
         if new_password or confirm_password:
             if not current_password:

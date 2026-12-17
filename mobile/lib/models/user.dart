@@ -4,7 +4,8 @@ class User {
   final String email;
   final List<String> roles;
   final String? aiModel;
-  final String? aiApiKey;
+  final bool? farmerAccess;
+  final bool photoDiagnosisAvailable;
   final String? googleSub;
   final bool twoFactorEnabled;
   final bool hasPassword;
@@ -15,7 +16,8 @@ class User {
     required this.email,
     required this.roles,
     this.aiModel,
-    this.aiApiKey,
+    this.farmerAccess,
+    this.photoDiagnosisAvailable = false,
     this.googleSub,
     this.twoFactorEnabled = false,
     this.hasPassword = false,
@@ -28,7 +30,8 @@ class User {
       email: json['email'] ?? '',
       roles: List<String>.from(json['roles'] ?? []),
       aiModel: json['ai_model'],
-      aiApiKey: json['ai_api_key'],
+      farmerAccess: json['farmer_access'],
+      photoDiagnosisAvailable: json['photo_diagnosis_available'] == true,
       googleSub: json['google_sub'],
       twoFactorEnabled: json['two_factor_enabled'] ?? false,
       hasPassword: json['has_password'] ?? false,
@@ -42,13 +45,14 @@ class User {
       'email': email,
       'roles': roles,
       'ai_model': aiModel,
-      'ai_api_key': aiApiKey,
+      'farmer_access': farmerAccess,
+      'photo_diagnosis_available': photoDiagnosisAvailable,
       'google_sub': googleSub,
       'two_factor_enabled': twoFactorEnabled,
       'has_password': hasPassword,
     };
   }
 
-  bool get isFarmer => roles.contains('farmer');
+  bool get isFarmer => farmerAccess ?? roles.contains('farmer');
   bool get isAdmin => roles.contains('admin');
 }

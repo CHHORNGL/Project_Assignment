@@ -1,8 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import '../providers/language_provider.dart';
 import '../services/api_service.dart';
 
 class ManualDiagnosisScreen extends StatefulWidget {
@@ -13,11 +12,12 @@ class ManualDiagnosisScreen extends StatefulWidget {
 }
 
 class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
-  // ... existing vars ...
+  String? _cropError;
+  String? _symptomError;
   bool _isLoading = true;
   bool _isLoadingSymptoms = false;
-  List<dynamic> _crops = [];
-  List<dynamic> _symptoms = [];
+  List<Json> _crops = [];
+  List<Json> _symptoms = [];
   
   int? _selectedCropId;
   final Set<String> _selectedSymptoms = {};
@@ -33,6 +33,7 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
   }
 
   void _resetForm() {
+    if (!mounted) return;
     setState(() {
       _selectedCropId = null;
       _symptoms = [];
@@ -43,8 +44,6 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
     _searchController.clear();
   }
 
-  // ... (keep initState, _fetchData, _submitDiagnosis, _showDiagnosisResult, _buildResultCard the same)
-
   @override
   void initState() {
     super.initState();
@@ -52,59 +51,37 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
   }
 
   Future<void> _fetchCrops() async {
+    setState(() {
+      _cropError = null;
+      _isLoading = true;
+    });
     try {
       final crops = await ApiService.getCrops();
-      if (mounted) {
-        setState(() {
-          _crops = crops;
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading crops: $e'), backgroundColor: Colors.red),
-        );
-      }
+      if (mounted) setState(() => _crops = crops);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _cropError = e.message);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _fetchSymptomsForCrop(int cropId) async {
+    _searchController.clear();
     setState(() {
+      _selectedCropId = cropId;
+      _symptomError = null;
       _isLoadingSymptoms = true;
       _symptoms = [];
       _selectedSymptoms.clear();
       _searchQuery = '';
     });
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final cookie = prefs.getString('session_cookie');
-      final headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Cookie': ?cookie,
-      };
-
-      final response = await http.get(
-        Uri.parse('${ApiService.baseUrl}/symptoms?crop_id=$cropId'),
-        headers: headers,
-      );
-      
-      if (response.statusCode == 200 && mounted) {
-        final data = jsonDecode(response.body);
-        setState(() {
-          _symptoms = data['symptoms'] ?? [];
-          _isLoadingSymptoms = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoadingSymptoms = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading symptoms: $e'), backgroundColor: Colors.red),
-        );
-      }
+      final symptoms = await ApiService.getSymptoms(cropId);
+      if (mounted && cropId == _selectedCropId) setState(() => _symptoms = symptoms);
+    } on ApiException catch (e) {
+      if (mounted && cropId == _selectedCropId) setState(() => _symptomError = e.message);
+    } finally {
+      if (mounted && cropId == _selectedCropId) setState(() => _isLoadingSymptoms = false);
     }
   }
 
@@ -126,46 +103,20 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
     setState(() => _isDiagnosing = true);
     
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final cookie = prefs.getString('session_cookie');
-      final headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Cookie': ?cookie,
-      };
-
-      final response = await http.post(
-        Uri.parse('${ApiService.baseUrl}/diagnose'),
-        headers: headers,
-        body: jsonEncode({
-          'crop_id': _selectedCropId,
-          'symptoms': _selectedSymptoms.toList(),
-        }),
-      );
-      
+      final result = await ApiService.diagnose(_selectedCropId!, _selectedSymptoms);
+      if (mounted) _showDiagnosisResult(result);
+    } on ApiException catch (e) {
       if (mounted) {
-        setState(() => _isDiagnosing = false);
-        if (response.statusCode == 200) {
-          final data = jsonDecode(response.body);
-          _showDiagnosisResult(data);
-        } else {
-          final data = jsonDecode(response.body);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data['error'] ?? 'Diagnosis failed'), backgroundColor: Colors.red),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isDiagnosing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-        );
-      }
+    } finally {
+      if (mounted) setState(() => _isDiagnosing = false);
     }
   }
 
   void _showDiagnosisResult(Map<String, dynamic> result) {
+    final recommendations = result['recommendations'] as Json?;
+    final prevention = recommendations?['prevention'] as List? ?? [];
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -195,7 +146,7 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Diagnosis Complete', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14)),
+                      Text(result['diagnosis_id'] != null ? 'Saved to history' : 'Diagnosis result', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14)),
                       Text(
                         result['disease'] ?? 'Unknown',
                         style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.bodyLarge?.color ?? Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black87),
@@ -212,8 +163,12 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
                   _buildResultCard('Confidence', '${((result['confidence'] ?? 0) * 100).toStringAsFixed(1)}%', Icons.analytics),
                   if (result['reason'] != null)
                     _buildResultCard('Reasoning', result['reason'], Icons.psychology),
-                  if (result['recommendations'] != null && result['recommendations']['solution'] != null)
-                    _buildResultCard('Treatment', result['recommendations']['solution'], Icons.medical_services),
+                  if (result['notes'] != null)
+                    _buildResultCard('Notes', result['notes'], Icons.info_outline),
+                  if (recommendations?['solution'] != null)
+                    _buildResultCard('Treatment', recommendations!['solution'], Icons.medical_services),
+                  if (prevention.isNotEmpty)
+                    _buildResultCard('Prevention', prevention.join('\n'), Icons.shield_outlined),
                 ],
               ),
             ),
@@ -259,8 +214,11 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final khmer = context.watch<LanguageProvider>().currentLanguage == 'km';
+    String displayName(Json row) => khmer && (row['name_kh'] ?? '').toString().isNotEmpty
+        ? row['name_kh'] : row['name'];
     final filteredSymptoms = _symptoms.where((s) {
-      final name = s['name'].toString().toLowerCase();
+      final name = "${s['name']} ${s['name_kh'] ?? ''}".toLowerCase();
       return name.contains(_searchQuery.toLowerCase());
     }).toList();
 
@@ -273,6 +231,12 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator())
+          : _cropError != null || _crops.isEmpty
+              ? Center(child: TextButton.icon(
+                  onPressed: _fetchCrops,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(_cropError ?? 'No crops available. Tap to refresh.'),
+                ))
           : Column(
               children: [
                 Expanded(
@@ -302,13 +266,12 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
                                 children: [
                                   Text(c['emoji'] ?? '🌱'),
                                   SizedBox(width: 12),
-                                  Text(c['name']),
+                                  Expanded(child: Text(displayName(c), overflow: TextOverflow.ellipsis)),
                                 ],
                               ),
                             )).toList(),
-                            onChanged: (val) {
+                            onChanged: _isDiagnosing ? null : (val) {
                               if (val != null && val != _selectedCropId) {
-                                setState(() => _selectedCropId = val);
                                 _fetchSymptomsForCrop(val);
                               }
                             },
@@ -346,6 +309,14 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
                           padding: EdgeInsets.all(32),
                           child: Center(child: CircularProgressIndicator()),
                         )
+                      else if (_symptomError != null)
+                        TextButton.icon(
+                          onPressed: () => _fetchSymptomsForCrop(_selectedCropId!),
+                          icon: const Icon(Icons.refresh),
+                          label: Text('$_symptomError Retry'),
+                        )
+                      else if (_symptoms.isEmpty)
+                        const Text('No symptoms are recorded for this crop.')
                       else ...[
                         TextField(
                           controller: _searchController,
@@ -437,7 +408,7 @@ class _ManualDiagnosisScreenState extends State<ManualDiagnosisScreen> {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              name,
+                                              displayName(s),
                                               style: TextStyle(
                                                 fontSize: 15,
                                                 fontWeight: FontWeight.w600,
